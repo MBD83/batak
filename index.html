@@ -5,11 +5,16 @@ body{margin:0;background:#070b18;color:#eef3ff;font:17px Arial;text-align:center
 input,button{font:inherit;padding:10px 14px;margin:5px;border-radius:12px;border:2px solid #33d6ff;background:#111a3d;color:#fff}
 #seats{display:grid;grid-template:repeat(3,70px)/repeat(3,1fr);gap:8px;max-width:360px;margin:14px auto}
 #seats button{margin:0}[hidden]{display:none!important}b{color:#33d6ff;letter-spacing:3px;font-size:24px}
+body{padding:10px}#seats{margin:8px auto}
+#masa{display:grid;grid-template:repeat(3,76px)/1fr 1fr 1fr;place-items:center;max-width:380px;margin:8px auto;border:4px solid #33d6ff;border-radius:60px;background:radial-gradient(#1d2a63,#0b1030);box-shadow:0 0 22px #33d6ff,0 14px 0 #3a1452}
+.c{display:inline-block;width:44px;height:64px;padding:0;margin:2px;background:linear-gradient(115deg,#fff 40%,#d9efff,#f1e7ca);color:#111;border-radius:7px;border:0;font:bold 17px/1.3 Georgia;vertical-align:top;padding-top:8px;box-sizing:border-box}.c.r{color:#b3202c}
+#el .c:disabled{filter:brightness(.6)}#el{max-width:350px;margin:auto}#act button{padding:6px 11px;margin:3px}table{margin:auto;font-size:14px}td{padding:3px 8px}
 </style></head><body>
 <h1>Eşli Batak</h1>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br>
 <button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button></div>
-<div id="oda" hidden><p>Oda kodu: <b id="code"></b></p><p>Koltuğunu seç. Karşındaki eşin olur.</p><div id="seats"></div><button id="hazir">Hazırım</button></div>
+<div id="oda" hidden><p>Oda kodu: <b id="code"></b></p><p>Koltuğunu seç. Karşındaki eşin olur.</p><div id="seats"></div><button id="hazir">Hazırım</button><div id="baslat" hidden>El sayısı: <button data-n="5">5</button><button data-n="9">9</button><button data-n="11">11</button></div></div>
+<div id="oyun" hidden><div id="bilgi"></div><div id="masa"></div><p id="soru"></p><div id="act"></div><div id="el"></div><details><summary>Skor</summary><div id="skor"></div></details></div>
 <p id="durum">Bağlanıyor…</p>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -31,12 +36,12 @@ signInAnonymously(auth).then(c=>{uid=c.user.uid;say('')}).catch(fail);
 const nick=()=>{const n=$('nick').value.trim();if(!uid)say('Henüz bağlanmadı, biraz bekle.');else if(!n)say('Önce takma adını yaz.');else return n};
 function open(code){
  ref=doc(db,'rooms',code);$('code').textContent=code;$('giris').hidden=true;$('oda').hidden=false;say('');
- onSnapshot(ref,s=>{room=s.data();if(room)draw()},fail)
+ onSnapshot(ref,s=>{room=s.data();if(room){draw();listen()}},fail)
 }
 $('kur').onclick=async()=>{
  if(!nick())return;
  const code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
- try{await setDoc(doc(db,'rooms',code),{s0:null,s1:null,s2:null,s3:null});open(code)}catch(e){fail(e)}
+ try{await setDoc(doc(db,'rooms',code),{s0:null,s1:null,s2:null,s3:null});await setDoc(doc(db,'rooms',code),{s0:{uid,name:nick(),ready:false},s1:null,s2:null,s3:null});open(code)}catch(e){fail(e)}
 };
 $('katil').onclick=async()=>{
  if(!nick())return;
@@ -59,6 +64,89 @@ function draw(){
   b.textContent=p?p.name+(p.ready?' ✓':''):'Boş koltuk';b.onclick=()=>sit(k,false);$('seats').append(b)});
  const mine=KEYS.find(k=>room[k]&&room[k].uid===uid);
  $('hazir').hidden=!mine;$('hazir').onclick=()=>sit(mine,true);
- say(KEYS.every(k=>room[k]&&room[k].ready)?'Dört oyuncu hazır! Sıradaki aşama kart dağıtma.':'')
+ const all=KEYS.every(k=>room[k]&&room[k].ready),host=mine==='s0';
+ $('baslat').hidden=!(all&&host);say(all&&!host?'Kurucunun oyunu başlatması bekleniyor.':'')
 }
+
+const SY=['♠','♥','♦','♣'],suit=c=>c/13|0,val=c=>c%13+2,ORD=[0,1,3,2];
+const face=c=>({11:'J',12:'Q',13:'K',14:'A'}[val(c)]||val(c))+'<br>'+SY[suit(c)],cls=c=>'c'+(suit(c)==1||suit(c)==2?' r':'');
+let me=-1,G,mine={c:[],legal:[]},on=false;
+function listen(){
+ const k=KEYS.findIndex(k=>room[k]&&room[k].uid===uid);
+ if(on||k<0||!KEYS.every(k=>room[k]&&room[k].ready))return;
+ on=true;me=k;
+ onSnapshot(doc(ref,'game','state'),s=>{if(s.exists()){G=s.data();$('oda').hidden=true;$('oyun').hidden=false;say('');show()}},fail);
+ onSnapshot(doc(ref,'hands','s'+me),s=>{if(s.exists()){mine=s.data();if(G)show()}},fail)
+}
+const send=v=>{$('act').innerHTML='';setDoc(doc(ref,'moves','s'+me),{id:G.q.id,v}).catch(fail)};
+function show(){
+ const name=p=>room['s'+p].name,t=me%2,q=G.q,my=q&&q.p===me;
+ $('bilgi').innerHTML=`El ${G.no}/${G.total} · Koz ${G.trump<0?'?':SY[G.trump]}<br>Biz ${G.took[t]}/${G.goal[t]} · Onlar ${G.took[1-t]}/${G.goal[1-t]}`;
+ $('masa').innerHTML=[0,1,2,3].map(r=>{const p=(me+r)%4,x=G.T.find(x=>x.p===p);return `<div style="grid-area:${POS[r]}">${x?`<span class="${cls(x.c)}">${face(x.c)}</span>`:name(p)}</div>`}).join('');
+ $('soru').textContent=G.msg+(q?(my?' Sıra sende: '+q.text:' Sırada: '+name(q.p)):'');
+ $('act').innerHTML='';
+ if(my&&q.type!=='card')q.opts.forEach(v=>{const b=document.createElement('button');b.textContent=q.type==='trump'?SY[v]:q.type==='bid'?(v===0?'Pas':v===99?'Çiz':v):v;b.onclick=()=>send(v);$('act').append(b)});
+ $('el').innerHTML='';
+ [...mine.c].sort((a,b)=>ORD[suit(a)]-ORD[suit(b)]||b-a).forEach(c=>{const b=document.createElement('button'),turn=my&&q.type==='card';b.className=cls(c);b.innerHTML=face(c);b.disabled=turn&&!mine.legal.includes(c);if(turn)b.onclick=()=>send(c);$('el').append(b)});
+ $('skor').innerHTML='<table><tr><td>İhale</td><td>Takım 1</td><td>Takım 2</td></tr>'+G.hist.map(h=>`<tr><td>${h.bid}</td><td>${h.a}</td><td>${h.b}</td></tr>`).join('')+'</table>'
+}
+// Oyunu yalnızca kurucunun (s0) telefonu yönetir
+let S,H,qid=Date.now();
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),push=()=>setDoc(doc(ref,'game','state'),S);
+const hand=(p,legal=[])=>setDoc(doc(ref,'hands','s'+p),{c:H[p],legal});
+async function ask(p,type,opts,text,def=opts[0]){
+ const id=++qid;S.q={p,type,id,text,opts:type==='card'?[]:opts};await push();
+ const v=await new Promise(res=>{let done=false;const end=v=>{if(done)return;done=true;clearTimeout(tm);off();res(v)};
+  const tm=setTimeout(()=>end(def),30000);
+  const off=onSnapshot(doc(ref,'moves','s'+p),s=>{const d=s.data();if(d&&d.id===id&&opts.includes(d.v))end(d.v)})});
+ S.q=null;return v
+}
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i),nm=p=>room['s'+p].name;
+const power=(c,l)=>suit(c)===S.trump?100+val(c):suit(c)===l?val(c):0;
+const top=()=>S.T.reduce((a,b)=>power(b.c,suit(S.T[0].c))>power(a.c,suit(S.T[0].c))?b:a);
+function legal(p){
+ const h=H[p];if(!S.T.length)return h;
+ const l=suit(S.T[0].c),w=top().c;let a=h.filter(c=>suit(c)===l);
+ if(a.length){const up=a.filter(c=>suit(w)===l&&c>w);return up.length?up:a}
+ a=h.filter(c=>suit(c)===S.trump);if(a.length){const up=a.filter(c=>power(c,l)>power(w,l));return up.length?up:a}
+ return h
+}
+async function game(total){
+ const score=[0,0];S={no:0,total,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:'',hist:[],q:null};
+ for(let no=1;no<=total;no++){
+  const d=range(0,51);for(let i=51;i;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+  H=range(0,3).map(p=>d.slice(p*13,p*13+13));Object.assign(S,{no,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:''});
+  for(let p=0;p<4;p++)await hand(p);
+  const dealer=no%4;let hi=4,who=-1,ciz=false,out=[],p=(dealer+1)%4;
+  while(out.length<(who<0?4:3)){
+   if(!out.includes(p)&&p!==who){
+    const v=await ask(p,'bid',[0,...range(hi+1,12),99],'ihale');
+    if(v===99){who=p;ciz=true;break}
+    if(v){hi=v;who=p;S.msg=`${nm(p)}: ${v}.`}else{out.push(p);S.msg=`${nm(p)}: pas.`}
+   }
+   p=(p+1)%4
+  }
+  if(who<0)who=(dealer+1)%4;
+  const t=who%2;S.msg=`İhale ${nm(who)}${ciz?' (çiz)':''}.`;
+  S.trump=await ask(who,'trump',[0,1,2,3],'kozu seç');
+  if(ciz)S.goal[t]='Çiz';else for(const [a,min] of [[who,hi],[(who+1)%4,1]]){
+   const n=await ask(a,'num',range(min,12),'kaç el alırsın?');S.goal[a%2]=n;S.msg=`${nm(a)}: ${n}.`;
+   const b=(a+2)%4,e=await ask(b,'num',range(1,13-n),`eşin ${n} dedi, kaç ekliyorsun?`);S.goal[a%2]=n+e;S.msg=`${nm(b)} +${e}.`
+  }
+  p=who;
+  for(let i=0;i<13;i++){
+   for(let k=0;k<4;k++){const l=legal(p);await hand(p,l);const c=await ask(p,'card',l,'kart at');H[p]=H[p].filter(x=>x!==c);S.T.push({p,c});await hand(p);p=(p+1)%4}
+   p=top().p;S.took[p%2]++;S.msg=`Eli alan: ${nm(p)}.`;await push();await wait(1500);S.T=[];
+   if(ciz&&(S.took[t]>=11||S.took[1-t]>=3))break
+  }
+  const bid=`${nm(who)} ${ciz?'çiz':S.goal[t]} ${SY[S.trump]}`;
+  if(ciz){const w=S.took[t]>=11?t:1-t;S.msg=`Oyun bitti. Kazanan takım ${w+1}: ${nm(w)} ve ${nm(w+2)}.`;S.hist.push({bid,a:S.took[0],b:S.took[1]});break}
+  const pts=[0,1].map(i=>S.took[i]>=S.goal[i]?S.goal[i]*10+S.took[i]-S.goal[i]:-S.goal[i]*10);
+  score[0]+=pts[0];score[1]+=pts[1];S.hist.push({bid,a:pts[0],b:pts[1]});
+  const sum=`Takım 1 (${nm(0)}, ${nm(2)}): ${score[0]}. Takım 2 (${nm(1)}, ${nm(3)}): ${score[1]}.`;
+  S.msg=no===total?'Oyun bitti. '+sum:no===total-1?'Toplama: '+sum:'El bitti.';await push();await wait(no===total-1?10000:4000)
+ }
+ S.q=null;await push()
+}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('baslat').hidden=true;game(+b.dataset.n).catch(fail)});
 </script></body></html>
