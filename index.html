@@ -1,0 +1,64 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşli Batak</title>
+<style>
+body{margin:0;background:#070b18;color:#eef3ff;font:17px Arial;text-align:center;padding:30px 14px}
+input,button{font:inherit;padding:10px 14px;margin:5px;border-radius:12px;border:2px solid #33d6ff;background:#111a3d;color:#fff}
+#seats{display:grid;grid-template:repeat(3,70px)/repeat(3,1fr);gap:8px;max-width:360px;margin:14px auto}
+#seats button{margin:0}[hidden]{display:none!important}b{color:#33d6ff;letter-spacing:3px;font-size:24px}
+</style></head><body>
+<h1>Eşli Batak</h1>
+<div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br>
+<button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button></div>
+<div id="oda" hidden><p>Oda kodu: <b id="code"></b></p><p>Koltuğunu seç. Karşındaki eşin olur.</p><div id="seats"></div><button id="hazir">Hazırım</button></div>
+<p id="durum">Bağlanıyor…</p>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({
+ apiKey:"AIzaSyCPGRGMOsLPk0468BFNuUX6HefsiBxmCZ8",
+ authDomain:"esli-batak-c68d5.firebaseapp.com",
+ projectId:"esli-batak-c68d5",
+ storageBucket:"esli-batak-c68d5.firebasestorage.app",
+ messagingSenderId:"1024818566390",
+ appId:"1:1024818566390:web:e967cf07d7b1502886c8d7"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
+const KEYS=['s0','s1','s2','s3'],POS=['3/2','2/3','1/2','2/1'];
+let uid,ref,room;
+const say=t=>$('durum').textContent=t;
+const fail=e=>say('Hata: '+(e.code||e.message));
+signInAnonymously(auth).then(c=>{uid=c.user.uid;say('')}).catch(fail);
+const nick=()=>{const n=$('nick').value.trim();if(!uid)say('Henüz bağlanmadı, biraz bekle.');else if(!n)say('Önce takma adını yaz.');else return n};
+function open(code){
+ ref=doc(db,'rooms',code);$('code').textContent=code;$('giris').hidden=true;$('oda').hidden=false;say('');
+ onSnapshot(ref,s=>{room=s.data();if(room)draw()},fail)
+}
+$('kur').onclick=async()=>{
+ if(!nick())return;
+ const code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+ try{await setDoc(doc(db,'rooms',code),{s0:null,s1:null,s2:null,s3:null});open(code)}catch(e){fail(e)}
+};
+$('katil').onclick=async()=>{
+ if(!nick())return;
+ const code=$('kod').value.trim().toUpperCase();
+ if(code.length!==5)return say('Oda kodu 5 karakter olmalı.');
+ try{(await getDoc(doc(db,'rooms',code))).exists()?open(code):say('Böyle bir oda yok.')}catch(e){fail(e)}
+};
+function sit(k,ready){
+ runTransaction(db,async t=>{
+  const d=(await t.get(ref)).data();
+  if(d[k]&&d[k].uid!==uid)return;
+  const u={};KEYS.forEach(x=>{if(d[x]&&d[x].uid===uid)u[x]=null});
+  u[k]={uid,name:$('nick').value.trim(),ready};
+  t.update(ref,u)
+ }).catch(fail)
+}
+function draw(){
+ $('seats').innerHTML='';
+ KEYS.forEach((k,i)=>{const p=room[k],b=document.createElement('button');b.style.gridArea=POS[i];
+  b.textContent=p?p.name+(p.ready?' ✓':''):'Boş koltuk';b.onclick=()=>sit(k,false);$('seats').append(b)});
+ const mine=KEYS.find(k=>room[k]&&room[k].uid===uid);
+ $('hazir').hidden=!mine;$('hazir').onclick=()=>sit(mine,true);
+ say(KEYS.every(k=>room[k]&&room[k].ready)?'Dört oyuncu hazır! Sıradaki aşama kart dağıtma.':'')
+}
+</script></body></html>
