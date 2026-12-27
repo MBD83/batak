@@ -9,17 +9,29 @@ body{padding:10px}#seats{margin:8px auto}
 #masa{display:grid;grid-template:repeat(3,76px)/1fr 1fr 1fr;place-items:center;max-width:380px;margin:8px auto;border:4px solid #33d6ff;border-radius:60px;background:radial-gradient(#1d2a63,#0b1030);box-shadow:0 0 22px #33d6ff,0 14px 0 #3a1452}
 .c{display:inline-block;width:44px;height:64px;padding:0;margin:2px;background:linear-gradient(115deg,#fff 40%,#d9efff,#f1e7ca);color:#111;border-radius:7px;border:0;font:bold 17px/1.3 Georgia;vertical-align:top;padding-top:8px;box-sizing:border-box}.c.r{color:#b3202c}
 #el .c:disabled{filter:brightness(.6)}#el{max-width:350px;margin:auto}#act button{padding:6px 11px;margin:3px}table{margin:auto;font-size:14px}td{padding:3px 8px}
+.oyunda{padding:6px 10px 52px;height:100dvh;box-sizing:border-box;overflow:hidden}.oyunda h1{display:none}.oyunda #durum{position:fixed;top:0;left:0;right:0;margin:0}
+#oyun:not([hidden]){display:flex;flex-direction:column;height:100%}#oyun button{margin:2px}nav button{padding:4px 14px;font-size:14px}
+#skorp{flex:1;overflow:auto}#masa{flex:1;min-height:170px;width:calc(100% - 8px);box-sizing:border-box;grid-template-rows:repeat(3,minmax(0,1fr));margin:4px auto 18px}
+#masa>div:not(:has(.c)){padding:5px 10px;border-radius:20px;background:#000c;border:2px solid #33d6ff;font-size:13px}
+.kutu{display:flex;gap:8px;font-size:13px}.kutu div{flex:1;background:#111a3d;border:1px solid #33d6ff88;border-radius:10px;padding:3px}.kutu b{display:block;font-size:18px;letter-spacing:0}
+#soru{margin:0;font-size:14px}#el{width:310px;padding:4px 0 0 16px;margin:auto;display:flex;flex-wrap:wrap;justify-content:center;max-width:100%}
+#oyun #el .c{width:58px;height:78px;margin:-6px 0 0 -16px;padding:6px 0 0;font-size:18px;box-shadow:0 0 6px #fff6,0 4px 10px #0008}
+#bar{flex:none;height:5px;width:0;background:#33d6ff;border-radius:3px}
+#sohbet{position:fixed;left:0;right:0;bottom:0;background:#0b1030;border-top:2px solid #33d6ff;border-radius:16px 16px 0 0;padding:10px;text-align:left;z-index:5}
+#log{height:28vh;overflow:auto}#msg{width:65%}#sohbet summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
 <h1>Eşli Batak</h1>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br>
 <button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button></div>
 <div id="oda" hidden><p>Oda kodu: <b id="code"></b></p><p>Koltuğunu seç. Karşındaki eşin olur.</p><div id="seats"></div><button id="hazir">Hazırım</button><div id="baslat" hidden>El sayısı: <button data-n="5">5</button><button data-n="9">9</button><button data-n="11">11</button></div></div>
-<div id="oyun" hidden><div id="bilgi"></div><div id="masa"></div><p id="soru"></p><div id="act"></div><div id="el"></div><details><summary>Skor</summary><div id="skor"></div></details></div>
+<div id="oyun" hidden><nav><button id="tm">Masa</button><button id="ts">Skor</button><button id="ses">Ses açık</button></nav><div id="bar"></div><div id="bilgi"></div>
+<div id="masa"></div><p id="soru"></p><div id="act"></div><div id="el"></div><div id="skorp" hidden><div id="skor"></div></div>
+<details id="sohbet"><summary>💬 Sohbet <span id="son"></span></summary><div id="log"></div><input id="msg" maxlength="200" aria-label="Mesaj" placeholder="Mesaj yaz"><button id="yolla">Gönder</button></details></div>
 <p id="durum">Bağlanıyor…</p>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({
  apiKey:"AIzaSyCPGRGMOsLPk0468BFNuUX6HefsiBxmCZ8",
  authDomain:"esli-batak-c68d5.firebaseapp.com",
@@ -74,21 +86,41 @@ let me=-1,G,mine={c:[],legal:[]},on=false;
 function listen(){
  const k=KEYS.findIndex(k=>room[k]&&room[k].uid===uid);
  if(on||k<0||!KEYS.every(k=>room[k]&&room[k].ready))return;
- on=true;me=k;
- onSnapshot(doc(ref,'game','state'),s=>{if(s.exists()){G=s.data();$('oda').hidden=true;$('oyun').hidden=false;say('');show()}},fail);
+ on=true;me=k;chat();
+ onSnapshot(doc(ref,'game','state'),s=>{if(s.exists()){G=s.data();$('oda').hidden=true;$('oyun').hidden=false;document.body.className='oyunda';say('');show()}},fail);
  onSnapshot(doc(ref,'hands','s'+me),s=>{if(s.exists()){mine=s.data();if(G)show()}},fail)
+}
+let ac,muted=false,lastQ,lastC,sweep,timer;
+addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
+function snd(wind){if(muted||!ac)return;const len=wind?.7:.22,n=ac.sampleRate*len|0,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let k=1;for(let i=0;i<n;i++){const x=i/n;if(i%180==0)k=wind?1:.25+Math.random()*.75;d[i]=(Math.random()*2-1)*k*(wind?Math.sin(Math.PI*x)**2:Math.min(1,x*12)*(1-x)**2)}const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;o.buffer=buf;if(wind){f.type='lowpass';f.Q.value=4;f.frequency.setValueAtTime(250,t);f.frequency.linearRampToValueAtTime(1300,t+len/2);f.frequency.linearRampToValueAtTime(300,t+len)}else{f.type='highpass';f.frequency.value=2500}g.gain.value=wind?.5:.45;o.connect(f);f.connect(g);g.connect(ac.destination);o.start()}
+$('ses').onclick=()=>{muted=!muted;$('ses').textContent=muted?'Ses kapalı':'Ses açık'};
+const tab=sk=>{$('skorp').hidden=!sk;['bilgi','masa','soru','act','el'].forEach(i=>$(i).hidden=sk)};$('tm').onclick=()=>tab(false);$('ts').onclick=()=>tab(true);
+const FROM=[[0,180],[150,0],[0,-150],[-150,0]],calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function chat(){
+ const t0={};onSnapshot(collection(ref,'chat'),q=>{const m=q.docs.map(d=>d.data()).sort((a,b)=>a.t-b.t);$('log').innerHTML='';m.forEach(x=>{const d=document.createElement('div');d.textContent=x.name+': '+x.text;$('log').append(d)});$('log').scrollTop=1e6;const l=m.at(-1);$('son').textContent=l?l.name+': '+l.text:''},fail)
+}
+const yolla=()=>{const text=$('msg').value.trim();if(!text)return;$('msg').value='';addDoc(collection(ref,'chat'),{k:'s'+me,name:room['s'+me].name,text,t:Date.now()}).catch(fail)};
+$('yolla').onclick=yolla;$('msg').onkeydown=e=>{if(e.key==='Enter')yolla()};
+function effects(){
+ const q=G.q;if(q&&q.id!==lastQ){lastQ=q.id;clearInterval(timer);const end=Date.now()+20000;timer=setInterval(()=>{const l=Math.max(0,end-Date.now());$('bar').style.width=G.q?l/200+'%':0;if(!l)clearInterval(timer)},100)}
+ if(!q)$('bar').style.width=0;
+ const c=G.T.at(-1),key=c?G.no+'-'+c.c:'';
+ if(c&&key!==lastC){lastC=key;snd(false);const r=(c.p-me+4)%4,el=$('masa').children[r].querySelector('.c'),[x,y]=FROM[r];if(el&&!calm())el.animate([{transform:`translate(${x}px,${y}px) rotate(-540deg) scale(1.6)`},{transform:'rotate(8deg) scale(1.15)',boxShadow:'0 0 30px #33d6ff',offset:.8},{transform:'none'}],{duration:450,easing:'ease-out'})}
+ if(G.T.length===4&&G.win>=0&&sweep!==key){sweep=key;setTimeout(()=>{snd(true);const [x,y]=FROM[(G.win-me+4)%4];if(!calm())document.querySelectorAll('#masa .c').forEach(e=>e.animate([{},{transform:`translate(${x}px,${y}px) rotate(360deg) scale(.3)`,opacity:0}],{duration:400,fill:'forwards'}))},900)}
 }
 const send=v=>{$('act').innerHTML='';setDoc(doc(ref,'moves','s'+me),{id:G.q.id,v}).catch(fail)};
 function show(){
  const name=p=>room['s'+p].name,t=me%2,q=G.q,my=q&&q.p===me;
- $('bilgi').innerHTML=`El ${G.no}/${G.total} · Koz ${G.trump<0?'?':SY[G.trump]}<br>Biz ${G.took[t]}/${G.goal[t]} · Onlar ${G.took[1-t]}/${G.goal[1-t]}`;
+ $('bilgi').innerHTML=`El <b>${G.no}/${G.total}</b> Koz <b>${G.trump<0?'?':SY[G.trump]}</b><div class="kutu"><div>Biz<b>${G.took[t]} / ${G.goal[t]}</b></div><div>Onlar<b>${G.took[1-t]} / ${G.goal[1-t]}</b></div></div>`;
  $('masa').innerHTML=[0,1,2,3].map(r=>{const p=(me+r)%4,x=G.T.find(x=>x.p===p);return `<div style="grid-area:${POS[r]}">${x?`<span class="${cls(x.c)}">${face(x.c)}</span>`:name(p)}</div>`}).join('');
  $('soru').textContent=G.msg+(q?(my?' Sıra sende: '+q.text:' Sırada: '+name(q.p)):'');
  $('act').innerHTML='';
  if(my&&q.type!=='card')q.opts.forEach(v=>{const b=document.createElement('button');b.textContent=q.type==='trump'?SY[v]:q.type==='bid'?(v===0?'Pas':v===99?'Çiz':v):v;b.onclick=()=>send(v);$('act').append(b)});
  $('el').innerHTML='';
  [...mine.c].sort((a,b)=>ORD[suit(a)]-ORD[suit(b)]||b-a).forEach(c=>{const b=document.createElement('button'),turn=my&&q.type==='card';b.className=cls(c);b.innerHTML=face(c);b.disabled=turn&&!mine.legal.includes(c);if(turn)b.onclick=()=>send(c);$('el').append(b)});
- $('skor').innerHTML='<table><tr><td>İhale</td><td>Takım 1</td><td>Takım 2</td></tr>'+G.hist.map(h=>`<tr><td>${h.bid}</td><td>${h.a}</td><td>${h.b}</td></tr>`).join('')+'</table>'
+ const h2=G.hist,u=t?['b','a']:['a','b'],sum=k=>h2.slice(0,G.total-1).reduce((n,h)=>n+(+h[k]||0),0);
+ $('skor').innerHTML='<table><tr><td>İhale</td><td>Biz</td><td>Onlar</td></tr>'+h2.map(h=>`<tr><td>${h.bid}</td><td>${h[u[0]]}</td><td>${h[u[1]]}</td></tr>`).join('')+(h2.length>=G.total-1&&h2.length?`<tr><th>Toplam</th><th>${sum(u[0])}</th><th>${sum(u[1])}</th></tr>`:'')+'</table>';
+ effects()
 }
 // Oyunu yalnızca kurucunun (s0) telefonu yönetir
 let S,H,qid=Date.now();
@@ -97,7 +129,7 @@ const hand=(p,legal=[])=>setDoc(doc(ref,'hands','s'+p),{c:H[p],legal});
 async function ask(p,type,opts,text,def=opts[0]){
  const id=++qid;S.q={p,type,id,text,opts:type==='card'?[]:opts};await push();
  const v=await new Promise(res=>{let done=false;const end=v=>{if(done)return;done=true;clearTimeout(tm);off();res(v)};
-  const tm=setTimeout(()=>end(def),30000);
+  const tm=setTimeout(()=>end(def),20000);
   const off=onSnapshot(doc(ref,'moves','s'+p),s=>{const d=s.data();if(d&&d.id===id&&opts.includes(d.v))end(d.v)})});
  S.q=null;return v
 }
@@ -111,6 +143,9 @@ function legal(p){
  a=h.filter(c=>suit(c)===S.trump);if(a.length){const up=a.filter(c=>power(c,l)>power(w,l));return up.length?up:a}
  return h
 }
+const best=p=>[0,1,2,3].sort((a,b)=>str(p,b)-str(p,a))[0],str=(p,x)=>H[p].filter(c=>suit(c)===x).reduce((n,c)=>n+val(c)+10,0);
+function guess(p){let n=0;for(let x=0;x<4;x++){const a=H[p].filter(c=>suit(c)===x).map(val);if(a.includes(14))n++;if(a.includes(13)&&a.length>1)n++;if(x===S.trump)n+=Math.max(0,a.length-3)}return n}
+function bot(p,l){const o=[...l].sort((a,b)=>power(a,-1)-power(b,-1)||val(a)-val(b));if(!S.T.length)return o[0];const w=top(),ls=suit(S.T[0].c);return (w.p!==(p+2)%4&&o.find(c=>power(c,ls)>power(w.c,ls)))||o[0]}
 async function game(total){
  const score=[0,0];S={no:0,total,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:'',hist:[],q:null};
  for(let no=1;no<=total;no++){
@@ -128,19 +163,19 @@ async function game(total){
   }
   if(who<0)who=(dealer+1)%4;
   const t=who%2;S.msg=`İhale ${nm(who)}${ciz?' (çiz)':''}.`;
-  S.trump=await ask(who,'trump',[0,1,2,3],'kozu seç');
+  S.trump=await ask(who,'trump',[0,1,2,3],'kozu seç',best(who));
   if(ciz)S.goal[t]='Çiz';else for(const [a,min] of [[who,hi],[(who+1)%4,1]]){
-   const n=await ask(a,'num',range(min,12),'kaç el alırsın?');S.goal[a%2]=n;S.msg=`${nm(a)}: ${n}.`;
-   const b=(a+2)%4,e=await ask(b,'num',range(1,13-n),`eşin ${n} dedi, kaç ekliyorsun?`);S.goal[a%2]=n+e;S.msg=`${nm(b)} +${e}.`
+   const n=await ask(a,'num',range(min,12),'kaç el alırsın?',Math.min(12,Math.max(min,guess(a))));S.goal[a%2]=n;S.msg=`${nm(a)}: ${n}.`;
+   const b=(a+2)%4,e=await ask(b,'num',range(1,13-n),`eşin ${n} dedi, kaç ekliyorsun?`,Math.max(1,Math.min(13-n,guess(b)-1)));S.goal[a%2]=n+e;S.msg=`${nm(b)} +${e}.`
   }
   p=who;
   for(let i=0;i<13;i++){
-   for(let k=0;k<4;k++){const l=legal(p);await hand(p,l);const c=await ask(p,'card',l,'kart at');H[p]=H[p].filter(x=>x!==c);S.T.push({p,c});await hand(p);p=(p+1)%4}
-   p=top().p;S.took[p%2]++;S.msg=`Eli alan: ${nm(p)}.`;await push();await wait(1500);S.T=[];
+   for(let k=0;k<4;k++){const l=legal(p);await hand(p,l);const c=await ask(p,'card',l,'kart at',bot(p,l));H[p]=H[p].filter(x=>x!==c);S.T.push({p,c});await hand(p);p=(p+1)%4}
+   p=top().p;S.took[p%2]++;S.msg=`Eli alan: ${nm(p)}.`;S.win=p;await push();await wait(1800);S.T=[];S.win=-1;
    if(ciz&&(S.took[t]>=11||S.took[1-t]>=3))break
   }
   const bid=`${nm(who)} ${ciz?'çiz':S.goal[t]} ${SY[S.trump]}`;
-  if(ciz){const w=S.took[t]>=11?t:1-t;S.msg=`Oyun bitti. Kazanan takım ${w+1}: ${nm(w)} ve ${nm(w+2)}.`;S.hist.push({bid,a:S.took[0],b:S.took[1]});break}
+  if(ciz){const w=S.took[t]>=11?t:1-t;S.msg=`Oyun bitti. Kazanan takım ${w+1}: ${nm(w)} ve ${nm(w+2)}.`;const r=S.took[t]>=11?'tuttu':'battı';S.hist.push({bid,a:t?'–':r,b:t?r:'–'});break}
   const pts=[0,1].map(i=>S.took[i]>=S.goal[i]?S.goal[i]*10+S.took[i]-S.goal[i]:-S.goal[i]*10);
   score[0]+=pts[0];score[1]+=pts[1];S.hist.push({bid,a:pts[0],b:pts[1]});
   const sum=`Takım 1 (${nm(0)}, ${nm(2)}): ${score[0]}. Takım 2 (${nm(1)}, ${nm(3)}): ${score[1]}.`;
