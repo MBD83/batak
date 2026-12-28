@@ -26,8 +26,32 @@ body{padding:10px}#seats{margin:8px auto}
 .arka{display:inline-block;width:9px;height:13px;margin-left:-4px;border:1px solid #fff;border-radius:2px;background:repeating-linear-gradient(45deg,#d445ff 0 2px,#33d6ff 2px 4px)}
 .ihale{color:#ffd34d;font-weight:bold}.balon{display:block;background:#fff;color:#000;border-radius:10px;padding:2px 6px}
 #tepki button{padding:3px 8px;font-size:13px}.konfeti{position:fixed;top:-10px;width:8px;height:14px;z-index:30;pointer-events:none}
+
+body,body.oyunda,#giris,#oda{color:#fff}body{background:radial-gradient(circle at 50% 35%,#3f8f3a,#123d17 85%) fixed,#123d17}
+h1{color:#ffd86b;text-shadow:0 3px 0 #5a2a08}
+input,button{background:linear-gradient(#7a3a1c,#4a1f0d);border-color:#e2ad4c}
+nav button,#tepki button{font-size:12px;padding:3px 10px}
+#bilgi{background:linear-gradient(#7b4019,#4b220c);border-bottom:4px solid #e2ad4c;border-radius:10px;padding:3px 6px;text-shadow:0 1px 2px #000}
+.kutu div{background:#2c1407;border-color:#e2ad4c}b{color:#ffd86b}
+#masa{position:relative;border:0;border-radius:0;background:none;box-shadow:none;max-width:420px;width:100%;margin:2px auto}
+#masa>div:not(:has(.c)){min-width:86px;background:repeating-linear-gradient(92deg,#8a3b1c 0 5px,#7a2f16 5px 11px);border:2px solid #e2ad4c;border-radius:6px 6px 16px 16px;box-shadow:0 5px 10px #0008;text-transform:uppercase}
+.av{background:linear-gradient(#ffe08a,#c9892c)}
+#masa .c{width:58px;height:84px;font-size:21px;box-shadow:0 6px 12px #0009}
+#act{position:relative;z-index:4}
+#act.bid,#act.num,#act.trump{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,64px);gap:9px;padding:12px;background:#221d1bf2;border-radius:18px;box-shadow:0 10px 30px #000b;z-index:8}
+#act.trump{grid-template-columns:repeat(4,56px)}
+#oyun #act button{margin:0;height:48px;padding:0;border:0;border-radius:9px;background:linear-gradient(#f4c567,#c58a3a);box-shadow:0 4px 0 #6e4518;color:#1c1005;font:bold 22px Georgia}
+#act button[data-v="0"],#act button[data-v="99"]{grid-column:1/-1;order:1}
+#act.trump button{font-size:30px!important;grid-column:auto!important;order:0!important}
+#act.trump button:nth-child(2),#act.trump button:nth-child(4){color:#b3202c!important}
+#el{--w:calc((min(100vw,420px) - 32px)/7);width:calc(var(--w)*7 + 12px);padding:8px 0 4px 12px;background:repeating-linear-gradient(94deg,#7c3318 0 6px,#6b2912 6px 13px);border-top:4px solid #e2ad4c;border-radius:50% 50% 0 0/22px 22px 0 0;box-sizing:content-box}
+#oyun #el .c{position:relative;width:calc(var(--w) + 12px);height:88px;margin:-14px 0 0 -12px;padding:4px 0 0 4px;text-align:left;background:#fff;border:1px solid #bbb;font:bold 21px/1 Georgia}
+#el .c::after{content:attr(data-s);position:absolute;right:3px;bottom:14px;font-size:28px}
+#el .c:nth-child(7n+1){rotate:-8deg;top:7px}#el .c:nth-child(7n+2){rotate:-5deg;top:3px}#el .c:nth-child(7n+3){rotate:-2deg}#el .c:nth-child(7n+5){rotate:2deg}#el .c:nth-child(7n+6){rotate:5deg;top:3px}#el .c:nth-child(7n){rotate:8deg;top:7px}
+#el .c:not(:disabled):active{translate:0 -10px}
+#sohbet{background:#3a1a0a;border-color:#e2ad4c}
 </style></head><body>
-<h1>Eşli Batak</h1>
+<h1>Eşli Batak</h1><small>Sürüm 7</small>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br>
 <button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button></div>
 <div id="oda" hidden><p>Oda kodu: <b id="code"></b></p><p>Koltuğunu seç. Karşındaki eşin olur.</p><div id="seats"></div><button id="hazir">Hazırım</button><div id="baslat" hidden>El sayısı: <button data-n="5">5</button><button data-n="9">9</button><button data-n="11">11</button></div></div>
@@ -134,10 +158,10 @@ function show(){
  $('masa').innerHTML=[0,1,2,3].map(r=>{const p=(me+r)%4,x=G.T.find(x=>x.p===p),e=document.createElement('i');e.textContent=bubble&&bubble.k==='s'+p?bubble.text:name(p);const n=13-G.tricks-(x?1:0);
   return `<div style="grid-area:${POS[r]}">${x?`<span class="${cls(x.c)}">${face(x.c)}</span>`:`<span class="av${q&&q.p===p?' sira':''}" style="animation-delay:${(qStart-Date.now())/1000}s">${e.innerHTML[0]||'?'}</span><span class="${bubble&&bubble.k==='s'+p?'balon':G.bidder===p?'ihale':''}">${G.bidder===p?'★ ':''}${e.innerHTML}</span><br>${r?'<span class="arka"></span>'.repeat(Math.max(0,Math.min(n,13))):''}`}</div>`}).join('');
  $('soru').textContent=G.msg+(q?(my?' Sıra sende: '+q.text:' Sırada: '+name(q.p)):'');
- $('act').innerHTML='';
- if(my&&q.type!=='card')q.opts.forEach(v=>{const b=document.createElement('button');b.textContent=q.type==='trump'?SY[v]:q.type==='bid'?(v===0?'Pas':v===99?'Çiz':v):v;b.onclick=()=>send(v);$('act').append(b)});
+ $('act').innerHTML='';$('act').className=my&&q.type!=='card'?q.type:'';
+ if(my&&q.type!=='card')q.opts.forEach(v=>{const b=document.createElement('button');b.textContent=q.type==='trump'?SY[v]:q.type==='bid'?(v===0?'Pas':v===99?'Çiz':v):v;b.dataset.v=v;b.onclick=()=>send(v);$('act').append(b)});
  $('el').innerHTML='';
- [...mine.c].sort((a,b)=>ORD[suit(a)]-ORD[suit(b)]||b-a).forEach(c=>{const b=document.createElement('button'),turn=my&&q.type==='card';b.className=cls(c);b.innerHTML=face(c);b.disabled=turn&&!mine.legal.includes(c);if(turn)b.onclick=()=>send(c);$('el').append(b)});
+ [...mine.c].sort((a,b)=>ORD[suit(a)]-ORD[suit(b)]||b-a).forEach(c=>{const b=document.createElement('button'),turn=my&&q.type==='card';b.className=cls(c);b.dataset.s=SY[suit(c)];b.innerHTML=face(c);b.disabled=turn&&!mine.legal.includes(c);if(turn)b.onclick=()=>send(c);$('el').append(b)});
  const h2=G.hist,u=t?['b','a']:['a','b'],sum=k=>h2.slice(0,G.total-1).reduce((n,h)=>n+(+h[k]||0),0);
  $('skor').innerHTML='<table><tr><td>İhale</td><td>Biz</td><td>Onlar</td></tr>'+h2.map(h=>`<tr><td>${h.bid}</td><td>${h[u[0]]}</td><td>${h[u[1]]}</td></tr>`).join('')+(h2.length>=G.total-1&&h2.length?`<tr><th>Toplam</th><th>${sum(u[0])}</th><th>${sum(u[1])}</th></tr>`:'')+'</table>';
  effects();extra()
