@@ -1,0 +1,110 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dama</title><style>
+body{margin:0;padding:14px 8px;background:radial-gradient(circle at 50% 30%,#7a4a24,#24130a 80%) fixed,#24130a;color:#fff;font:17px Arial;text-align:center}
+input,button{font:inherit;padding:10px 14px;margin:5px;border-radius:12px;border:2px solid #e2ad4c;background:#4a1f0d;color:#fff}[hidden]{display:none!important}
+#tahta{display:grid;grid-template-columns:repeat(8,1fr);width:min(96vw,440px);margin:10px auto;border:8px solid #3a1b0b;box-shadow:0 0 0 3px #e2ad4c,0 14px 30px #000b}
+.k{aspect-ratio:1;background:#e9c58a;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ffd34d}.k:nth-child(odd){filter:brightness(.96)}
+.tas{width:78%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #0007,inset 0 0 0 4px #0002}
+.w{background:radial-gradient(circle at 35% 30%,#fff,#cfc4ad)}.b{background:radial-gradient(circle at 35% 30%,#666,#111)}
+.sec{background:#7fd68a!important}.hedef{background:#ffe27a!important;box-shadow:inset 0 0 0 4px #e58a00}b{color:#ffd86b;letter-spacing:3px}
+
+*{box-sizing:border-box}body{overflow-x:hidden}h1{margin:6px 0}
+#tahta{width:min(100%,440px,66vh);border:10px solid #d9b074;box-shadow:0 0 0 2px #6b4420,0 14px 30px #000b;grid-auto-rows:1fr}
+.k,.k:nth-child(odd){filter:none;background:repeating-linear-gradient(8deg,#0000 0 7px,#a9743a22 7px 9px),#f0d3a4;min-width:0}
+.k.koyu{background:repeating-linear-gradient(8deg,#0000 0 7px,#0002 7px 9px),#7c4527}
+.tas{width:80%;position:relative;box-shadow:0 3px 0 #0008,0 5px 6px #0006}
+.tas::before{content:"";position:absolute;inset:14%;border-radius:50%;border:3px solid #0003;box-shadow:inset 0 2px 2px #fff6}
+.tas::after{content:"";position:absolute;inset:36%;border-radius:50%;border:2px solid #0003}
+.w{background:radial-gradient(circle at 35% 30%,#c7433f,#86181a)}.b{background:radial-gradient(circle at 35% 30%,#fffaf0,#d8c9a8);color:#8a5a12}
+</style></head><body><h1>Dama</h1>
+<div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br><button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button><br><button id="bot">Bota karşı oyna</button></div>
+<div id="oyun" hidden><p id="ust"></p><div id="tahta"></div><p id="durum"></p><button id="botekle" hidden>Bot oynasın</button><button onclick="location.reload()">Çık</button></div><p id="hata"></p>
+<script type="module">
+const $=i=>document.getElementById(i);
+let S,me='w',sel=-1,mode,send,names={w:'Kırmızı',b:'Beyaz'},local=false,waiting=false;
+const start=()=>({b:[...Array(64)].map((_,i)=>((i>>3)+i%8)%2===0?'.':i<24?'b':i>=40?'w':'.').join(''),turn:'w',n:0});
+const DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]],own=(p,t)=>p!=='.'&&p.toLowerCase()===t,ic=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function caps(b,i,last){
+ const p=b[i],t=p.toLowerCase(),king=p!==t,out=[];
+ for(const [dr,dc] of DIRS){
+  if(!king&&dr===(t==='w'?1:-1))continue;
+  if(king&&last&&dr===-last[0]&&dc===-last[1])continue;
+  let r=(i>>3)+dr,c=i%8+dc;
+  while(king&&ic(r,c)&&b[r*8+c]==='.'){r+=dr;c+=dc}
+  if(!ic(r,c)||b[r*8+c]==='.'||own(b[r*8+c],t))continue;
+  const v=r*8+c;r+=dr;c+=dc;
+  while(ic(r,c)&&b[r*8+c]==='.'){
+   const to=r*8+c,n=[...b];n[to]=p;n[i]='.';n[v]='.';
+   const more=caps(n,to,[dr,dc]);
+   if(more.length)more.forEach(m=>out.push({from:i,to:m.to,x:[v,...m.x]}));else out.push({from:i,to,x:[v]});
+   if(!king)break;r+=dr;c+=dc
+  }
+ }
+ return out
+}
+function moves(b,t){
+ b=[...b];let all=[];b.forEach((p,i)=>{if(own(p,t))all.push(...caps(b,i))});
+ if(all.length){const max=Math.max(...all.map(m=>m.x.length));return all.filter(m=>m.x.length===max)}
+ b.forEach((p,i)=>{if(!own(p,t))return;const king=p!==t;for(const [dr,dc] of DIRS){if(!king&&dr===(t==='w'?1:-1))continue;let r=(i>>3)+dr,c=i%8+dc;while(ic(r,c)&&b[r*8+c]==='.'){all.push({from:i,to:r*8+c,x:[]});if(!king)break;r+=dr;c+=dc}}});
+ return all
+}
+function apply(s,m){
+ const b=[...s.b],t=s.turn;let p=b[m.from];b[m.from]='.';m.x.forEach(v=>b[v]='.');
+ if((m.to>>3)===(t==='w'?0:7))p=p.toUpperCase();b[m.to]=p;
+ return {b:b.join(''),turn:t==='w'?'b':'w',n:s.n+1}
+}
+function winner(s){
+ const w=[...s.b].filter(p=>own(p,'w')),b=[...s.b].filter(p=>own(p,'b'));
+ if(!moves(s.b,s.turn).length)return s.turn==='w'?'b':'w';
+ if(w.length===1&&b.length===1)return 'berabere';
+ return ''
+}
+function draw(){
+ const win=winner(S),ms=!win&&S.turn===me?moves(S.b,me):[];
+ $('giris').hidden=true;$('oyun').hidden=false;
+ $('tahta').innerHTML='';
+ for(let k=0;k<64;k++){
+  const i=me==='w'?k:63-k,p=S.b[i],d=document.createElement('div'),m=ms.find(m=>m.from===sel&&m.to===i);
+  d.className='k'+(((i>>3)+i%8)%2?' koyu':'')+(i===sel?' sec':'')+(m?' hedef':'');
+  if(p!=='.')d.innerHTML=`<span class="tas ${p.toLowerCase()}">${p===p.toUpperCase()?'♛':''}</span>`;
+  d.onclick=()=>{if(m){sel=-1;send(m)}else if(ms.some(m=>m.from===i)){sel=i;draw()}};
+  $('tahta').append(d)
+ }
+ $('durum').textContent=win?(win==='berabere'?'Berabere!':win===me?'Kazandın!':'Kaybettin.'):waiting?'Rakip henüz katılmadı. Oda kodunu gönder.':S.turn===me?(ms[0].x.length?'Sıra sende: taş almak zorundasın.':'Sıra sende.'):'Rakip oynuyor…'
+}
+function botTurn(){
+ if(winner(S)||S.turn!=='b')return;
+ setTimeout(()=>{const risk=x=>{const n=apply(S,x),o=moves(n.b,n.turn);return (o[0]?.x.length||0)*10-x.x.length*10+Math.random()};
+  S=apply(S,moves(S.b,'b').map(x=>[risk(x),x]).sort((a,b)=>a[0]-b[0])[0][1]);draw()},700)
+}
+function withBot(){local=true;waiting=false;me='w';$('botekle').hidden=true;send=m=>{S=apply(S,m);draw();botTurn()};draw();botTurn()}
+$('bot').onclick=()=>{S=start();$('ust').textContent='Sen (kırmızı), bota karşı';withBot()};
+$('botekle').onclick=withBot;
+const fail=e=>$('hata').textContent='Hata: '+(e.code||e.message||e);
+async function net(code){
+ const nick=$('nick').value.trim();if(!nick)return fail('Önce takma adını yaz.');
+ const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+ const [A,U,F]=await Promise.all([import(V+'app.js'),import(V+'auth.js'),import(V+'firestore.js')]);
+ const {initializeApp}=A;
+ const app=initializeApp({
+ apiKey:"AIzaSyCPGRGMOsLPk0468BFNuUX6HefsiBxmCZ8",
+ authDomain:"esli-batak-c68d5.firebaseapp.com",
+ projectId:"esli-batak-c68d5",
+ storageBucket:"esli-batak-c68d5.firebasestorage.app",
+ messagingSenderId:"1024818566390",
+ appId:"1:1024818566390:web:e967cf07d7b1502886c8d7"});
+ const uid=(await U.signInAnonymously(U.getAuth(app))).user.uid,db=F.getFirestore(app);
+ const host=!code;if(host)code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+ const ref=F.doc(db,'rooms',code),state=F.doc(ref,'game','state'),move=F.doc(ref,'moves','s2'),seat={uid,name:nick,ready:true};
+ if(host){await F.setDoc(ref,{s0:null,s1:null,s2:null,s3:null});await F.updateDoc(ref,{s0:seat});S=start();await F.setDoc(state,S)}
+ else{const d=(await F.getDoc(ref)).data();if(!d||!d.s0)return fail('Böyle bir oda yok.');if(d.s2&&d.s2.uid!==uid)return fail('Oda dolu.');await F.updateDoc(ref,{s2:seat});me='b'}
+ $('hata').textContent='';
+ F.onSnapshot(ref,s=>{const d=s.data();if(local)return;waiting=host&&!d.s2;$('botekle').hidden=!waiting;names={w:d.s0?.name||'…',b:d.s2?.name||'bekleniyor'};$('ust').innerHTML=`Oda kodu: <b>${code}</b><br><span></span>`;$('ust').querySelector('span').textContent=`Kırmızı: ${names.w} · Beyaz: ${names.b}`;if(S)draw()},fail);
+ F.onSnapshot(state,s=>{if(s.exists()&&!local){S=s.data();sel=-1;draw()}},fail);
+ if(host){
+  send=m=>{S=apply(S,m);draw();F.setDoc(state,S).catch(fail)};
+  F.onSnapshot(move,s=>{const d=s.data();if(!d||d.n!==S.n||S.turn!=='b')return;const m=moves(S.b,'b').find(m=>m.from===d.from&&m.to===d.to);if(m)send(m)},fail)
+ }else send=m=>{const n=S.n;S=apply(S,m);draw();F.setDoc(move,{n,from:m.from,to:m.to}).catch(fail)}
+}
+$('kur').onclick=()=>net().catch(fail);
+$('katil').onclick=()=>{const c=$('kod').value.trim().toUpperCase();c.length===5?net(c).catch(fail):fail('Oda kodu 5 karakter olmalı.')};
+</script></body></html>
