@@ -1,0 +1,129 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>101 Okey</title><style>
+*{box-sizing:border-box}body{margin:0;padding:12px 8px;min-height:100vh;background:radial-gradient(circle at 50% 30%,#2f8a45,#0d3319 85%) fixed,#0d3319;color:#fff;font:15px Arial;text-align:center}
+h1{color:#ffd86b;text-shadow:0 3px 0 #5a2a08;margin:4px 0 8px;font-size:28px}
+button{font:inherit;font-weight:bold;padding:9px 12px;margin:3px;border-radius:12px;border:2px solid #e2ad4c;background:linear-gradient(#7a3a1c,#4a1f0d);color:#fff}
+button:disabled{opacity:.4}button.on{background:linear-gradient(#f4c567,#c58a3a);color:#1c1005}[hidden]{display:none!important}
+#skor{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0}#skor span{background:#2c1407;border:2px solid #e2ad4c;border-radius:10px;padding:4px 10px}
+#bilgi{background:#101a2ee8;border-radius:10px;padding:6px;margin:4px auto;max-width:460px;font-size:13px}
+#rakip{display:flex;justify-content:space-around;max-width:460px;margin:auto;gap:6px}.rk{flex:1;background:linear-gradient(#7b4019,#4b220c);border:2px solid #e2ad4c;border-radius:10px;padding:6px;font-weight:bold}.rk small{display:block;font-weight:normal;opacity:.85}.rk.sira{outline:3px solid #ffd34d}
+#orta{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px auto;min-height:100px;max-width:460px;background:radial-gradient(#2f7a45,#14452a);border-radius:50%/40%;border:4px solid #7a431d;padding:14px}
+.dk{background:#2c1407;border-radius:8px;padding:6px 8px;font-size:12px}.dk b{font-size:20px}.at i{font-size:12px}
+.t{display:inline-block;width:38px;height:54px;margin:2px;padding:0;border-radius:6px;background:#fff;border:1px solid #bbb;font:bold 19px Georgia;color:#111;vertical-align:top}
+.t.oy{border:3px solid #e5a800}.t.secili{transform:translateY(-10px);box-shadow:0 0 0 3px #33d6ff}.t.gos{width:44px;height:60px}.at .t{width:44px;height:60px}
+#el{max-width:460px;margin:8px auto;min-height:120px;display:flex;flex-wrap:wrap;justify-content:center;padding:10px;background:repeating-linear-gradient(94deg,#7c3318 0 6px,#6b2912 6px 13px);border-radius:14px;border-top:4px solid #e2ad4c}
+#el .t{width:40px;height:58px;margin:3px}
+#pend{max-width:460px;margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.grup{background:#0005;border:2px dashed #ffd34d;border-radius:10px;padding:4px}.grup .t{width:34px;height:48px;font-size:16px}
+#mesaj{min-height:40px;margin:8px auto;max-width:460px;font-weight:bold;color:#ffe9a6}#kontrol{max-width:480px;margin:auto}
+#kur{max-width:420px;margin:24px auto;background:#101a2ee8;border:2px solid #e2ad4c;border-radius:16px;padding:16px}
+#kur p{margin:12px 0 4px;font-weight:bold;color:#ffd86b}
+</style><style>#mbd{display:flex;flex-direction:column;align-items:center;margin:8px auto;font:bold 13px Arial;color:#ffe9a6;text-shadow:0 1px 3px #000;pointer-events:none}#mbd svg{width:56px;height:56px}</style></head><body>
+<h1>101 Okey</h1>
+<div id="kur"><p>Eşli mi tek mi?</p><button id="e1" onclick="opt('esli',true)">Eşli</button><button id="e0" class="on" onclick="opt('esli',false)">Tek</button>
+<p>Katlamalı mı? (rakip, son açandan 1 fazla açmak zorunda)</p><button id="k1" onclick="opt('katla',true)">Katlamalı</button><button id="k0" class="on" onclick="opt('katla',false)">Katlamasız</button>
+<p><button onclick="baslat()" style="font-size:18px;padding:12px 22px">Masayı aç</button></p></div>
+<div id="oyun" hidden><div id="skor"></div><div id="bilgi"></div><div id="rakip"></div><div id="orta"></div>
+<p id="mesaj"></p><div id="kontrol"></div><div id="pend"></div><div id="el"></div></div>
+<div id="mbd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" xmlns:c2pa="http://c2pa.org/manifest"><defs><linearGradient id="mbdA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e8b23f"/><stop offset="1" stop-color="#a9701d"/></linearGradient></defs><path d="M60 4l50 28v56l-50 28-50-28V32z" fill="#14244f" stroke="url(#mbdA)" stroke-width="7" stroke-linejoin="round"/><path d="M40 40l-4-20 13 10 11-16 11 16 13-10-4 20z" fill="url(#mbdA)"/><text x="60" y="78" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="url(#mbdA)">MBD</text><path d="M34 88h52" stroke="url(#mbdA)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="100" r="4" fill="#e8b23f"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MTMzYzlmZS02ODhhLTQzOGMtYjY5Ny0xYzI3NzhlMWI2YTkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIz/ckb6z1UwzFVHwV9ngc4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3OGY0ZmU4Ny1iNWVkLTQ5NWYtYTZlZi1lNmQyNWUxNGE4NDZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNodLxhvsChJHqiNd3kbq8uSgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggTCqmtA5IsJ0CMAhIPC8ATj5Wqh6i+xvYDJn3gvi9a6ykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAybxkgLagHbzBL8QY9M7ggAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMgeHQRfhQBOrV/xaZVSPpT0JZTqQKpDHy9qcMgmrFr/ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQMKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUxMzNjOWZlLTY4OGEtNDM4Yy1iNjk3LTFjMjc3OGUxYjZhOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmUxMzE2MDk5LTQ0ZmEtNDEyOC04NDg0LTE2ZTNjMzE2Y2E1MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBMKqa0DkiwnQIwCEg8LwBOPlaqHqL7G9gMmfeC+L1rrKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggtd1UeWcrlHoqZs2xzag03G/r49ru+JALgiSdwFzwuFKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg6hfW0Vo04CbkiFwoE5fPS6HeIBEOYOKZkVN1L7eOsRd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHVlZf1j1m0efOHTtHPqA3nhuX1QgOronG1j6l3ztt8AjwaMUJdOKXmIv3CU2PsTiR2R9j8yTXZ/TVkMcae0anI=</c2pa:manifest></metadata></svg><span>Bu oyun MBD tarafından yapılmıştır</span></div>
+<script>
+// ENGINE
+const COL=['#c4121f','#b57f00','#1f5fbf','#111'],CN=['Kırmızı','Sarı','Mavi','Siyah'];
+let G=null,sel=[],pend=[],OPT={esli:false,katla:false};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];let id=0;for(let c=0;c<4;c++)for(let v=1;v<=13;v++)for(let k=0;k<2;k++)d.push({id:id++,c,v});d.push({id:id++,sahte:true},{id:id++,sahte:true});return shuffle(d)}
+const isJ=t=>t.sahte||(t.c===G.okC&&t.v===G.okV);
+const nj=g=>g.filter(t=>!isJ(t));
+const nm=()=>G.esli?['Sen','Sol bot','Eş (bot)','Sağ bot']:['Sen','Bot 1','Bot 2','Bot 3'];
+function isGroup(N,n){return N.length>=1&&N.every(t=>t.v===N[0].v)&&new Set(N.map(t=>t.c)).size===N.length&&n>=3&&n<=4}
+function isRun(N,J,n){if(!N.length||!N.every(t=>t.c===N[0].c))return false;const vs=N.map(t=>t.v).sort((a,b)=>a-b);if(new Set(vs).size!==vs.length)return false;return n>=3&&n<=13&&vs[vs.length-1]-vs[0]+1-vs.length<=J}
+function valid(g){const N=nj(g),n=g.length;if(n<3)return false;if(!N.length)return true;return isGroup(N,n)||isRun(N,n-N.length,n)}
+function val(g){const N=nj(g),n=g.length,J=n-N.length;if(!N.length)return 0;if(isGroup(N,n))return N[0].v*n;
+ const vs=N.map(t=>t.v).sort((a,b)=>a-b);let lo=vs[0],hi=vs[vs.length-1],sum=vs.reduce((a,b)=>a+b,0),extra=J-((hi-lo+1)-vs.length);
+ for(let v=lo+1;v<hi;v++)if(!vs.includes(v))sum+=v;
+ while(extra>0&&hi<13){hi++;sum+=hi;extra--}
+ while(extra>0&&lo>1){lo--;sum+=lo;extra--}
+ return sum}
+function groupsOf(h){const n=h.length,by=Array.from({length:n},()=>[]);
+ for(let k=1;k<(1<<n);k++){const g=[];for(let i=0;i<n;i++)if(k>>i&1)g.push(h[i]);
+  if(g.length>=3&&g.length<=13&&valid(g))by[31-Math.clz32(k&-k)].push({k,v:val(g),g})}
+ return by}
+function part(ts){if(!ts.length)return true;if(ts.length<3)return false;
+ const by=groupsOf(ts),memo=new Map();
+ const f=mask=>{if(!mask)return true;if(memo.has(mask))return memo.get(mask);
+  const lb=31-Math.clz32(mask&-mask);let ok=false;
+  for(const c of by[lb]){if((c.k&mask)===c.k&&f(mask^c.k)){ok=true;break}}
+  memo.set(mask,ok);return ok};
+ return f((1<<ts.length)-1)}
+function bestOpen(h){const by=groupsOf(h),all=by.flat().sort((a,b)=>b.v-a.v);
+ let used=0,out=[],sum=0;
+ for(const c of all){if(c.k&used)continue;used|=c.k;out.push(c.g);sum+=c.v}
+ return {groups:out,sum}}
+const hsum=h=>nj(h).reduce((a,t)=>a+t.v,0);
+function newHand(){
+ const d=newDeck(),gi=d.findIndex(t=>!t.sahte),g=d.splice(gi,1)[0];
+ Object.assign(G,{gos:g,okV:g.v%13+1,okC:g.c,deck:d,disc:[],hands:[[],[],[],[]],opened:[false,false,false,false],tabl:[[],[],[],[]],lastOpen:null,turn:G.starter,hand:(G.hand||0)+1,msg:'',over:false});
+ for(let r=0;r<21;r++)for(let p=0;p<4;p++)G.hands[p].push(G.deck.pop());
+ G.hands[G.starter].push(G.deck.pop());
+ G.phase=G.hands[G.starter].length===22?'play':'draw';
+ pend=[];sel=[]}
+function drawFrom(p,disc){
+ if(disc){if(!G.disc.length)return false;G.hands[p].push(G.disc.pop())}
+ else{if(!G.deck.length){if(G.disc.length<2)return false;const top=G.disc.pop();G.deck=shuffle(G.disc);G.disc=[top]}G.hands[p].push(G.deck.pop())}
+ G.phase='play';return true}
+function discardT(p,t){G.hands[p]=G.hands[p].filter(x=>x.id!==t.id);G.disc.push(t);G.turn=(G.turn+1)%4;G.phase='draw';pend=[];sel=[]}
+function tm(p){return G.esli?p%2:p}
+function open(p,groups,sum){const ids=new Set(groups.flat().map(t=>t.id));G.hands[p]=G.hands[p].filter(t=>!ids.has(t.id));G.tabl[p]=groups;G.opened[p]=true;G.lastOpen={team:tm(p),sum}}
+function reqFor(p){if(!G.katla||!G.lastOpen||tm(p)===G.lastOpen.team)return 101;return Math.max(101,G.lastOpen.sum+1)}
+function finish(p){
+ const k=G.katla?2:1,none=!G.opened.some(Boolean),pen=[0,0,0,0];
+ for(let q=0;q<4;q++)pen[q]=q===p?(none?-800*k:0):(G.opened[q]?hsum(G.hands[q])*k:200*k);
+ for(let q=0;q<4;q++)if(G.opened[q]&&q!==p&&G.hands[q].some(t=>!t.sahte&&t.c===G.okC&&t.v===G.okV))pen[q]+=101;
+ pen.forEach((x,q)=>G.score[tm(q)]+=x);
+ G.phase='ended';G.pen=pen;
+ G.msg=`${nm()[p]} bitirdi.${none?' Kimse açmamıştı, bitiren -800.':''} Cezalar: ${pen.map((x,q)=>nm()[q]+' '+x).join(', ')}`;
+ const act=G.esli?[G.score[0],G.score[1]]:G.score.slice();
+ if(Math.max(...act)>=101){G.gameOver=true;G.winner=act.indexOf(Math.min(...act))}
+ else setTimeout(()=>{if(!G.gameOver){G.starter=(G.starter+1)%4;newHand();render();tick()}},3500)}
+function endDraw(){G.phase='ended';G.msg='Taş kalmadı, el berabere.';setTimeout(()=>{if(!G.gameOver){G.starter=(G.starter+1)%4;newHand();render();tick()}},3000)}
+function botAct(){
+ if(G.phase==='ended')return;const p=G.turn;
+ if(G.phase==='draw'){const top=G.disc[G.disc.length-1],h=G.hands[p];let use=false;
+  if(top)for(let i=0;i<h.length&&!use;i++)for(let j=i+1;j<h.length;j++)if(valid([top,h[i],h[j]])){use=true;break}
+  if(!drawFrom(p,use)&&!drawFrom(p,false))return endDraw()}
+ if(!G.opened[p]){const b=bestOpen(G.hands[p]);if(b.sum>=reqFor(p))open(p,b.groups,b.sum)}
+ if(part(G.hands[p]))return finish(p);
+ const h=G.hands[p];let best=null,bs=Infinity;
+ for(const t of h){if(isJ(t))continue;let c=0;for(const u of h)if(u!==t&&!isJ(u)&&(u.v===t.v||(u.c===t.c&&Math.abs(u.v-t.v)<=2)))c++;const s=c*10-t.v*0.1;if(s<bs){bs=s;best=t}}
+ discardT(p,best||h[0])}
+// UI
+let tmr;
+function tick(){clearTimeout(tmr);if(!G||G.gameOver||G.phase==='ended'||G.turn===0)return;tmr=setTimeout(()=>{botAct();render();tick()},900)}
+function opt(k,v){OPT[k]=v;document.getElementById((k==='esli'?'e':'k')+(v?'1':'0')).classList.add('on');document.getElementById((k==='esli'?'e':'k')+(v?'0':'1')).classList.remove('on')}
+function baslat(){G={esli:OPT.esli,katla:OPT.katla,score:[0,0,0,0],starter:0,hand:0,gameOver:false,winner:-1};newHand();document.getElementById('kur').hidden=true;document.getElementById('oyun').hidden=false;render();tick()}
+function hDraw(disc){if(G.turn!==0||G.phase!=='draw')return;if(!drawFrom(0,disc)){G.msg='Taş yok.';render();return}render()}
+function hMake(){const ts=G.hands[0].filter(t=>sel.includes(t.id));if(ts.length<3||!valid(ts)){G.msg='Geçerli bir per değil.';render();return}
+ G.hands[0]=G.hands[0].filter(t=>!sel.includes(t.id));pend.push(ts);sel=[];G.msg='';render()}
+function hOpen(){if(G.opened[0]){G.msg='Zaten açtın.';render();return}const s=pend.reduce((a,g)=>a+val(g),0),r=reqFor(0);
+ if(!pend.length||s<r){G.msg=`Açmak için en az ${r} gerekli (şu an ${s}).`;render();return}open(0,pend,s);pend=[];G.msg='Açtın! Artık perler işlenebilir.';render()}
+function hBoz(){G.hands[0].push(...pend.flat());pend=[];render()}
+function hAt(){if(G.phase!=='play'||sel.length!==1)return;const t=G.hands[0].find(x=>x.id===sel[0]);if(!t)return;G.hands[0].push(...pend.flat());pend=[];discardT(0,t);render();tick()}
+function hBitir(){if(G.phase!=='play')return;const all=[...G.hands[0],...pend.flat()];if(!part(all)){G.msg='Elin tamamen per değil.';render();return}
+ G.hands[0]=all;pend=[];finish(0);render();tick()}
+function tileH(t,cls=''){return `<button class="t${!t.sahte&&isJ(t)?' oy':''}${cls}" data-id="${t.id}" style="color:${t.sahte?'#444':COL[t.c]}">${t.sahte?'S':t.v}</button>`}
+function render(){
+ if(!G)return;const N=nm(),my=G.turn===0&&!G.gameOver&&G.phase!=='ended';
+ document.getElementById('skor').innerHTML=G.esli?`<span>Biz <b>${G.score[0]}</b></span><span>Onlar <b>${G.score[1]}</b></span>`:G.score.map((s,i)=>`<span>${N[i]} <b>${s}</b></span>`).join('');
+ document.getElementById('bilgi').innerHTML=`El ${G.hand} · Gösterge: ${G.gos.v} ${CN[G.gos.c]} · <b>Okey: ${G.okV} ${CN[G.okC]}</b>`;
+ document.getElementById('rakip').innerHTML=[1,2,3].map(p=>`<div class="rk${G.turn===p?' sira':''}">${N[p]}<small>${G.hands[p].length} taş${G.opened[p]?' · açtı':''}</small></div>`).join('');
+ document.getElementById('orta').innerHTML=`<div class="dk">Deste<br><b>${G.deck.length}</b></div>${tileH(G.gos,' gos')}<div class="at">${G.disc.length?tileH(G.disc[G.disc.length-1]):'<i>boş</i>'}</div>`;
+ document.getElementById('mesaj').textContent=G.gameOver?`Oyun bitti! ${G.esli?(G.winner===0?'Biz kazandık':'Onlar kazandı'):N[G.winner]+' kazandı'}`:(G.msg||(my?(G.phase==='draw'?'Sıra sende: çek.':'Per yap, aç ya da at.'):'Sıra bekleniyor…'));
+ const pl=my&&G.phase==='play';
+ document.getElementById('kontrol').innerHTML=G.gameOver?`<button onclick="location.reload()">Yeni oyun</button>`:
+  `<button onclick="hDraw(false)" ${my&&G.phase==='draw'?'':'disabled'}>Desteden çek</button><button onclick="hDraw(true)" ${my&&G.phase==='draw'&&G.disc.length?'':'disabled'}>Atılanı al</button>
+   <button onclick="hMake()" ${pl&&sel.length>=3?'':'disabled'}>Per yap</button><button onclick="hOpen()" ${pl&&!G.opened[0]&&pend.length?'':'disabled'}>Aç</button>
+   <button onclick="hBoz()" ${pend.length?'':'disabled'}>Perleri boz</button><button onclick="hAt()" ${pl&&sel.length===1?'':'disabled'}>At</button><button onclick="hBitir()" ${pl?'':'disabled'}>Bitir</button>`;
+ const hs=[...G.hands[0]].sort((a,b)=>(a.sahte?9:a.c)-(b.sahte?9:b.c)||a.v-b.v);
+ document.getElementById('el').innerHTML=hs.map(t=>tileH(t,sel.includes(t.id)?' secili':'')).join('');
+ document.getElementById('pend').innerHTML=pend.map(g=>`<div class="grup">${g.map(t=>tileH(t)).join('')}</div>`).join('');
+}
+document.getElementById('el').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b||!G)return;const id=+b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
+</script></body></html>
