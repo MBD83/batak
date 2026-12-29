@@ -1,0 +1,123 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tavla</title><style>
+*{box-sizing:border-box}body{margin:0;padding:10px 6px;background:radial-gradient(circle at 50% 30%,#7a4a24,#24130a 80%) fixed,#24130a;color:#fff;font:16px Arial;text-align:center}
+input,button{font:inherit;padding:10px 14px;margin:4px;border-radius:12px;border:2px solid #e2ad4c;background:#4a1f0d;color:#fff}[hidden]{display:none!important}h1{margin:6px 0}b{color:#ffd86b;letter-spacing:3px}
+#tahta{display:grid;grid-template-columns:repeat(6,1fr) 14px repeat(6,1fr);grid-template-rows:min(27vh,200px) 26px min(27vh,200px);max-width:460px;margin:8px auto;background:#e6c48c;border:8px solid #4a2410;box-shadow:0 0 0 2px #e2ad4c,0 12px 26px #000b}
+.h{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;overflow:hidden}.alt{flex-direction:column-reverse}
+.h::before{content:"";position:absolute;inset:0 8% 6% 8%;background:#8a3b1c;clip-path:polygon(0 0,100% 0,50% 100%)}.h:nth-child(even)::before{background:#2f5d45}.alt::before{inset:6% 8% 0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pul{position:relative;width:92%;max-width:30px;aspect-ratio:1;flex:none;border-radius:50%;box-shadow:inset 0 0 0 3px #0003,0 2px 3px #0008;font:bold 14px/2 Arial}
+.w{background:radial-gradient(circle at 35% 30%,#fffaf0,#d8c9a8);color:#000}.s{background:radial-gradient(circle at 35% 30%,#555,#111);color:#fff}
+.sec{background:#7fd68a66}.hedef{background:#ffe27acc;box-shadow:inset 0 0 0 3px #e58a00}
+#orta{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;background:#4a2410}
+#zar span{display:inline-block;width:40px;height:40px;margin:3px;border-radius:8px;background:#fff;color:#111;font:bold 24px/40px Arial;box-shadow:0 4px 0 #999;animation:don .4s}@keyframes don{from{transform:rotate(360deg) scale(.4)}}
+</style></head><body><h1>Tavla</h1>
+<div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br><button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button><br><button id="bot">Bota karşı oyna</button></div>
+<div id="oyun" hidden><div id="ust"></div><div id="tahta"></div><div id="zar"></div><p id="durum"></p><button id="at">Zar at</button><button id="topla">Taşı topla</button><br><button id="yeni">Yeni el</button><button id="botekle">Bot oynasın</button><button onclick="location.href='index.html'">Menü</button></div><p id="hata"></p>
+<script type="module">
+const $=i=>document.getElementById(i);
+let S,me=1,sel=null,send,local=false,waiting=false,host=true,names={1:'Beyaz','-1':'Siyah'};
+const start=(score=[0,0],turn=Math.random()<.5?1:-1)=>{const p=Array(24).fill(0);for(const [i,n] of [[23,2],[12,5],[7,3],[5,5]]){p[i]=n;p[23-i]=-n}return {p,bar:[0,0],off:[0,0],turn,dice:[],rolled:[],win:0,score,n:0}};
+const side=t=>t>0?0:1,at=(t,o)=>t>0?o:23-o,mine=(s,t,o)=>Math.max(0,s.p[at(t,o)]*t);
+function steps(s,die){
+ const t=s.turn,out=[];
+ const free=o=>s.p[at(t,o)]*t>=-1;
+ if(s.bar[side(t)]){if(free(24-die))out.push({from:24,die});return out}
+ const home=![...Array(18)].some((_,k)=>mine(s,t,k+6));
+ for(let o=0;o<24;o++){if(!mine(s,t,o))continue;const to=o-die;
+  if(to>=0){if(free(to))out.push({from:o,die})}
+  else if(home&&(to===-1||![...Array(5-o)].some((_,k)=>mine(s,t,o+k+1))))out.push({from:o,die})}
+ return out
+}
+function step(s,m){
+ const t=s.turn,n={...s,p:[...s.p],bar:[...s.bar],off:[...s.off],dice:[...s.dice],n:s.n+1},to=m.from-m.die;
+ if(m.from===24)n.bar[side(t)]--;else n.p[at(t,m.from)]-=t;
+ if(to<0)n.off[side(t)]++;else{const i=at(t,to);if(n.p[i]===-t){n.p[i]=0;n.bar[side(-t)]++}n.p[i]+=t}
+ n.dice.splice(n.dice.indexOf(m.die),1);return n
+}
+const depth=s=>{let best=0;for(const d of new Set(s.dice))for(const m of steps(s,d)){best=Math.max(best,1+depth(step(s,m)));if(best===s.dice.length)return best}return best};
+function legal(s){
+ if(s.win||!s.dice.length)return [];
+ const max=depth(s);if(!max)return [];
+ let all=[];for(const d of new Set(s.dice))for(const m of steps(s,d))if(1+depth(step(s,m))===max)all.push(m);
+ if(max===1){const big=Math.max(...all.map(m=>m.die));all=all.filter(m=>m.die===big)}
+ return all
+}
+function finish(s){
+ const t=s.turn;
+ if(s.off[side(t)]===15){s.win=t;s.score=[...s.score];s.score[side(t)]+=s.off[side(-t)]?1:2;s.dice=[]}
+ return s
+}
+function act(s,a){
+ if(a.yeni)return s.win?{...start(Math.max(...s.score)>=5?[0,0]:s.score,s.win),n:s.n+1}:null;
+ if(s.win)return null;
+ if(a.roll){if(s.dice.length)return null;const x=1+Math.random()*6|0,y=1+Math.random()*6|0;return {...s,dice:x===y?[x,x,x,x]:[x,y],rolled:[x,y],n:s.n+1}}
+ if(a.pas)return {...s,dice:[],turn:-s.turn,n:s.n+1};
+ if(!legal(s).some(m=>m.from===a.from&&m.die===a.die))return null;
+ const n=finish(step(s,a));if(!n.win&&!n.dice.length)n.turn=-n.turn;return n
+}
+let timer,passT;
+function set(s){S=s;sel=null;draw();
+ clearTimeout(passT);if(host&&S.dice.length&&!legal(S).length)passT=setTimeout(()=>commit({pas:true}),1600);
+ clearTimeout(timer);if(local&&S.turn===-1&&!S.win&&!(S.dice.length&&!legal(S).length))timer=setTimeout(bot,700)
+}
+let store=()=>{};
+function commit(a){const n=act(S,a);if(n){set(n);store(n)}}
+function bot(){
+ if(!S.dice.length)return commit({roll:true});
+ const val=m=>{const n=step(S,m),t=-1;let v=n.bar[side(-t)]*6+n.off[side(t)]*5-n.bar[side(t)]*8;for(let o=0;o<24;o++){const c=mine(n,t,o);if(c===1)v-=2+(23-o)/8;if(c>1)v+=2;v-=c*o/20}return v+Math.random()};
+ const l=legal(S);if(l.length)commit(l.map(m=>[val(m),m]).sort((a,b)=>b[0]-a[0])[0][1])
+}
+function draw(){
+ $('giris').hidden=true;$('oyun').hidden=false;
+ const my=S.turn===me&&!S.win&&!waiting,l=my?legal(S):[],t=$('tahta');t.innerHTML='';
+ const cell=(o,alt)=>{
+  const v=S.p[at(me,o)],d=document.createElement('div'),m=sel!==null&&l.find(m=>m.from===sel&&m.from-m.die===o);
+  d.className='h'+(alt?' alt':'')+(o===sel?' sec':'')+(m?' hedef':'');
+  const c=Math.abs(v),cls=(v*me>0?me:-me)>0?'w':'s';
+  for(let k=0;k<Math.min(c,5);k++)d.innerHTML+=`<span class="pul ${cls}">${k===4&&c>5?c:''}</span>`;
+  d.onclick=()=>{if(m)send(m);else if(l.some(m=>m.from===o)){sel=o;draw()}};t.append(d)
+ };
+ for(let o=12;o<24;o++){if(o===18)t.append(document.createElement('div'));cell(o,false)}
+ const mid=document.createElement('div');mid.id='orta';
+ [me,-me].forEach(x=>{const c=S.bar[side(x)];if(!c)return;const b=document.createElement('button');b.style.padding='0 8px';b.textContent=`${x>0?'⚪':'⚫'} kırık ${c}`;if(x===me&&l.some(m=>m.from===24))b.onclick=()=>{sel=24;draw()};if(sel===24&&x===me)b.style.background='#2f7a45';mid.append(b)});
+ t.append(mid);
+ for(let o=11;o>=0;o--){if(o===5)t.append(document.createElement('div'));cell(o,true)}
+ if(sel===24)l.filter(m=>m.from===24).forEach(m=>{const o=24-m.die,els=[...t.children].filter(e=>e.classList.contains('h'));const e=els[o-12];e.classList.add('hedef');e.onclick=()=>send(m)});
+ $('ust').textContent=`${names[1]} ⚪ ${S.score[0]}  -  ${S.score[1]} ⚫ ${names[-1]} · Toplanan: ${S.off[0]} / ${S.off[1]}`+(S.code?` · Oda: ${S.code}`:'');
+ const key=S.rolled.join()+S.turn;if($('zar').dataset.k!==key||!S.dice.length){$('zar').dataset.k=key;$('zar').innerHTML=S.dice.length?S.rolled.map(x=>`<span>${x}</span>`).join(''):''}
+ $('durum').textContent=S.win?(S.win===me?'Kazandın!':'Kaybettin.')+(Math.max(...S.score)>=5?' Maç bitti.':''):waiting?'Rakip henüz katılmadı. Oda kodunu gönder.':!my?'Rakip oynuyor…':!S.dice.length?'Sıra sende, zar at.':!l.length?'Oynayacak hamle yok, sıra geçiyor.':`Oyna: ${S.dice.join(' - ')}`;
+ $('at').hidden=!(my&&!S.dice.length);
+ const off=l.find(m=>m.from===sel&&m.from-m.die<0);$('topla').hidden=!off;$('topla').onclick=()=>send(off);
+ $('yeni').hidden=!S.win;$('botekle').hidden=!waiting
+}
+$('at').onclick=()=>send({roll:true});$('yeni').onclick=()=>send({yeni:true});
+function withBot(){local=true;host=true;waiting=false;me=1;names={1:'Sen','-1':'Bot'};store=()=>{};send=commit;set(S)}
+$('bot').onclick=()=>{S=start([0,0],1);withBot()};$('botekle').onclick=withBot;
+const fail=e=>$('hata').textContent='Hata: '+(e.code||e.message||e);
+async function net(code){
+ const nick=$('nick').value.trim();if(!nick)return fail('Önce takma adını yaz.');
+ const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+ const [A,U,F]=await Promise.all([import(V+'app.js'),import(V+'auth.js'),import(V+'firestore.js')]);
+ const {initializeApp}=A;
+ const app=initializeApp({
+ apiKey:"AIzaSyCPGRGMOsLPk0468BFNuUX6HefsiBxmCZ8",
+ authDomain:"esli-batak-c68d5.firebaseapp.com",
+ projectId:"esli-batak-c68d5",
+ storageBucket:"esli-batak-c68d5.firebasestorage.app",
+ messagingSenderId:"1024818566390",
+ appId:"1:1024818566390:web:e967cf07d7b1502886c8d7"});
+ const uid=(await U.signInAnonymously(U.getAuth(app))).user.uid,db=F.getFirestore(app);
+ host=!code;if(host)code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+ const ref=F.doc(db,'rooms',code),state=F.doc(ref,'game','state'),move=F.doc(ref,'moves','s2'),seat={uid,name:nick,ready:true};
+ if(host){await F.setDoc(ref,{s0:null,s1:null,s2:null,s3:null});await F.updateDoc(ref,{s0:seat});S={...start(),code};await F.setDoc(state,S)}
+ else{const d=(await F.getDoc(ref)).data();if(!d||!d.s0)return fail('Böyle bir oda yok.');if(d.s2&&d.s2.uid!==uid)return fail('Oda dolu.');await F.updateDoc(ref,{s2:seat});me=-1}
+ $('hata').textContent='';
+ F.onSnapshot(ref,s=>{const d=s.data();if(local)return;waiting=host&&!d.s2;names={1:d.s0?.name||'…','-1':d.s2?.name||'bekleniyor'};if(S)draw()},fail);
+ F.onSnapshot(state,s=>{if(s.exists()&&!local&&!(host&&S&&s.data().n<=S.n&&$('tahta').children.length))set({...s.data()})},fail);
+ if(host){
+  store=n=>{if(!local)F.setDoc(state,{...n,code}).catch(fail)};send=commit;
+  F.onSnapshot(move,s=>{const d=s.data();if(!d||local||d.n!==S.n||S.turn!==-1)return;commit(d.a)},fail)
+ }else send=a=>{$('at').hidden=true;F.setDoc(move,{n:S.n,a}).catch(fail)}
+}
+$('kur').onclick=()=>net().catch(fail);
+$('katil').onclick=()=>{const c=$('kod').value.trim().toUpperCase();c.length===5?net(c).catch(fail):fail('Oda kodu 5 karakter olmalı.')};
+</script></body></html>
