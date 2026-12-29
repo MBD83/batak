@@ -9,6 +9,19 @@ input,button{font:inherit;padding:10px 14px;margin:4px;border-radius:12px;border
 .sec{background:#7fd68a66}.hedef{background:#ffe27acc;box-shadow:inset 0 0 0 3px #e58a00}
 #orta{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;background:#4a2410}
 #zar span{display:inline-block;width:40px;height:40px;margin:3px;border-radius:8px;background:#fff;color:#111;font:bold 24px/40px Arial;box-shadow:0 4px 0 #999;animation:don .4s}@keyframes don{from{transform:rotate(360deg) scale(.4)}}
+
+#oyun{position:relative}
+#tahta{position:relative;grid-template-columns:repeat(6,1fr) 22px repeat(6,1fr);grid-template-rows:min(29vh,230px) 46px min(29vh,230px);padding:4px;border:14px solid;border-image:repeating-linear-gradient(95deg,#8a5424 0 6px,#74431a 6px 11px,#9a6230 11px 15px) 14;background:repeating-linear-gradient(92deg,#0000 0 9px,#5a32101f 9px 11px),#b98248;box-shadow:0 0 0 2px #4a2a0e,0 10px 0 #3a200b,0 22px 30px #000c}
+#tahta::before{content:"";position:absolute;top:-14px;bottom:-14px;left:50%;width:14px;margin-left:-7px;background:linear-gradient(90deg,#4a270d,#9a6230 45%,#2c1606 50%,#9a6230 55%,#4a270d)}
+#tahta::after{content:"";position:absolute;left:50%;top:28%;width:12px;height:30px;margin-left:-6px;border-radius:2px;background:linear-gradient(90deg,#8a6a25,#f1d27a,#8a6a25);box-shadow:0 min(28vh,220px) 0 #c9a44e}
+.h::before,.h:nth-child(even)::before{inset:0 16% 4% 16%}.h.alt::before{inset:4% 16% 0}
+.h::before{background:linear-gradient(90deg,#3a1f10,#5a3218)}.h:nth-child(even)::before{background:linear-gradient(90deg,#f0d3a0,#e2bd83)}
+.pul{max-width:32px;box-shadow:0 3px 0 #0008,0 4px 5px #0007}.pul::before{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid #0004;box-shadow:inset 0 1px 2px #fff5,0 0 0 2px #fff2}
+.w{background:radial-gradient(circle at 35% 30%,#fff6dc,#dcc28c)}.s{background:radial-gradient(circle at 35% 30%,#6b3d22,#2c1308)}
+#orta{background:none;z-index:2}
+#zar{position:absolute;left:52%;right:0;display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:5;height:40px}
+.zar{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:40px;height:40px;padding:5px;border-radius:9px;background:linear-gradient(135deg,#fff,#e8dcc0);box-shadow:3px 4px 0 #b7a57c,5px 9px 12px #000a}
+.zar i{width:8px;height:8px;border-radius:50%;background:#1a0e06;place-self:center}
 </style></head><body><h1>Tavla</h1>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br><button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button><br><button id="bot">Bota karşı oyna</button></div>
 <div id="oyun" hidden><div id="ust"></div><div id="tahta"></div><div id="zar"></div><p id="durum"></p><button id="at">Zar at</button><button id="topla">Taşı topla</button><br><button id="yeni">Yeni el</button><button id="botekle">Bot oynasın</button><button onclick="location.href='index.html'">Menü</button></div><p id="hata"></p>
@@ -57,7 +70,7 @@ function act(s,a){
 let timer,passT;
 function set(s){S=s;sel=null;draw();
  clearTimeout(passT);if(host&&S.dice.length&&!legal(S).length)passT=setTimeout(()=>commit({pas:true}),1600);
- clearTimeout(timer);if(local&&S.turn===-1&&!S.win&&!(S.dice.length&&!legal(S).length))timer=setTimeout(bot,700)
+ clearTimeout(timer);if(local&&S.turn===-1&&!S.win&&!(S.dice.length&&!legal(S).length))timer=setTimeout(bot,S.dice.length?900:1100)
 }
 let store=()=>{};
 function commit(a){const n=act(S,a);if(n){set(n);store(n)}}
@@ -65,6 +78,16 @@ function bot(){
  if(!S.dice.length)return commit({roll:true});
  const val=m=>{const n=step(S,m),t=-1;let v=n.bar[side(-t)]*6+n.off[side(t)]*5-n.bar[side(t)]*8;for(let o=0;o<24;o++){const c=mine(n,t,o);if(c===1)v-=2+(23-o)/8;if(c>1)v+=2;v-=c*o/20}return v+Math.random()};
  const l=legal(S);if(l.length)commit(l.map(m=>[val(m),m]).sort((a,b)=>b[0]-a[0])[0][1])
+}
+const PIP={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+let ac;addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
+function tik(t){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='square';o.frequency.value=180+Math.random()*120;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+.07)}
+function roll(v){
+ const z=$('zar'),b=$('tahta');z.style.top=b.offsetTop+b.offsetHeight/2-20+'px';
+ v.forEach((x,k)=>{const d=document.createElement('div');d.className='zar';d.innerHTML=[1,2,3,4,5,6,7,8,9].map(c=>PIP[x].includes(c)?'<i></i>':'<u></u>').join('');z.append(d);
+  const h=-(z.getBoundingClientRect().top+60),dx=(k?-1:1)*60,end=`rotate(${k?14:-11}deg)`;
+  d.animate([{transform:`translate(${dx}px,${h}px) rotate(0) scale(2)`},{transform:`translate(${dx/3}px,0) rotate(${k?620:-540}deg) scale(1)`,offset:.6},{transform:`translate(${dx/6}px,-34px) rotate(${k?700:-620}deg) scale(1.15)`,offset:.75},{transform:`translate(0,0) rotate(${k?734:-731}deg)`,offset:.9},{transform:`translate(0,-7px) ${end}`,offset:.95},{transform:end}],{duration:950,delay:k*80,easing:'ease-in',fill:'both'})});
+ tik(.57);tik(.66);tik(.86);tik(.93)
 }
 function draw(){
  $('giris').hidden=true;$('oyun').hidden=false;
@@ -83,7 +106,7 @@ function draw(){
  for(let o=11;o>=0;o--){if(o===5)t.append(document.createElement('div'));cell(o,true)}
  if(sel===24)l.filter(m=>m.from===24).forEach(m=>{const o=24-m.die,els=[...t.children].filter(e=>e.classList.contains('h'));const e=els[o-12];e.classList.add('hedef');e.onclick=()=>send(m)});
  $('ust').textContent=`${names[1]} ⚪ ${S.score[0]}  -  ${S.score[1]} ⚫ ${names[-1]} · Toplanan: ${S.off[0]} / ${S.off[1]}`+(S.code?` · Oda: ${S.code}`:'');
- const key=S.rolled.join()+S.turn;if($('zar').dataset.k!==key||!S.dice.length){$('zar').dataset.k=key;$('zar').innerHTML=S.dice.length?S.rolled.map(x=>`<span>${x}</span>`).join(''):''}
+ const key=S.rolled.join()+S.turn;if(S.dice.length&&$('zar').dataset.k!==key||!S.dice.length){$('zar').dataset.k=S.dice.length?key:'';$('zar').innerHTML='';if(S.dice.length)roll(S.rolled)}
  $('durum').textContent=S.win?(S.win===me?'Kazandın!':'Kaybettin.')+(Math.max(...S.score)>=5?' Maç bitti.':''):waiting?'Rakip henüz katılmadı. Oda kodunu gönder.':!my?'Rakip oynuyor…':!S.dice.length?'Sıra sende, zar at.':!l.length?'Oynayacak hamle yok, sıra geçiyor.':`Oyna: ${S.dice.join(' - ')}`;
  $('at').hidden=!(my&&!S.dice.length);
  const off=l.find(m=>m.from===sel&&m.from-m.die<0);$('topla').hidden=!off;$('topla').onclick=()=>send(off);
