@@ -21,7 +21,7 @@ input,button{font:inherit;padding:10px 14px;margin:5px;border-radius:12px;border
 body:has(#oyun:not([hidden])) #mbd{position:fixed;top:2px;right:4px;margin:0;z-index:12;gap:0;font-size:9px}
 body:has(#oyun:not([hidden])) #mbd svg{width:32px;height:32px}body:has(#oyun:not([hidden])) #mbd .uzun{display:none}body:has(#oyun:not([hidden])) #mbd .kisa{display:block}
 body:has(#oyun:not([hidden])) #bas{padding-right:56px}
-</style></head><body><script type="module" src="kapi.js"></script><h1>Türk Daması</h1>
+</style></head><body><script type="module" src="kapi.js?v=5"></script><h1>Türk Daması</h1>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br><button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button><br><button id="bot">Bota karşı oyna</button></div>
 <div id="oyun" hidden><p id="ust"></p><div id="tahta"></div><p id="durum"></p><button id="botekle" hidden>Bot oynasın</button><button onclick="location.reload()">Çık</button></div><p id="hata"></p>
 <div id="mbd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="mbdA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e8b23f"/><stop offset="1" stop-color="#a9701d"/></linearGradient></defs><path d="M60 4l50 28v56l-50 28-50-28V32z" fill="#14244f" stroke="url(#mbdA)" stroke-width="7" stroke-linejoin="round"/><path d="M40 40l-4-20 13 10 11-16 11 16 13-10-4 20z" fill="url(#mbdA)"/><text x="60" y="78" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="url(#mbdA)">MBD</text><path d="M34 88h52" stroke="url(#mbdA)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="100" r="4" fill="#e8b23f"/></svg><span class="uzun">Bu oyun MBD tarafından yapılmıştır</span><span class="kisa">MBD yapımı</span></div>
@@ -68,6 +68,7 @@ function winner(s){
 function draw(){
  const win=winner(S),ms=!win&&S.turn===me?moves(S.b,me):[];
  $('giris').hidden=true;$('oyun').hidden=false;
+ if(win)window.masaBitir&&window.masaBitir(win==='berabere'?0:win===me?1:-1);else if(!waiting)window.masaAc&&window.masaAc(S.bahis);
  $('tahta').innerHTML='';
  for(let k=0;k<64;k++){
   const i=me==='w'?k:63-k,p=S.b[i],d=document.createElement('div'),m=ms.find(m=>m.from===sel&&m.to===i);
@@ -102,13 +103,13 @@ async function net(code){
  const uid=(await U.signInAnonymously(U.getAuth(app))).user.uid,db=F.getFirestore(app);
  const host=!code;if(host)code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
  const ref=F.doc(db,'rooms',code),state=F.doc(ref,'game','state'),move=F.doc(ref,'moves','s2'),seat={uid,name:nick,ready:true};
- if(host){await F.setDoc(ref,{s0:null,s1:null,s2:null,s3:null});await F.updateDoc(ref,{s0:seat});S=start();await F.setDoc(state,S)}
+ if(host){await F.setDoc(ref,{s0:null,s1:null,s2:null,s3:null});await F.updateDoc(ref,{s0:seat});S=start();await F.setDoc(state,{...S,bahis:window.salonMiktar})}
  else{const d=(await F.getDoc(ref)).data();if(!d||!d.s0)return fail('Böyle bir oda yok.');if(d.s2&&d.s2.uid!==uid)return fail('Oda dolu.');await F.updateDoc(ref,{s2:seat});me='b'}
- $('hata').textContent='';
+ $('hata').textContent='';waiting=host;
  F.onSnapshot(ref,s=>{const d=s.data();if(local)return;waiting=host&&!d.s2;$('botekle').hidden=!waiting;names={w:d.s0?.name||'…',b:d.s2?.name||'bekleniyor'};$('ust').innerHTML=`Oda kodu: <b>${code}</b><br><span></span>`;$('ust').querySelector('span').textContent=`Kırmızı: ${names.w} · Beyaz: ${names.b}`;if(S)draw()},fail);
  F.onSnapshot(state,s=>{if(s.exists()&&!local){S=s.data();sel=-1;draw()}},fail);
  if(host){
-  send=m=>{S=apply(S,m);draw();F.setDoc(state,S).catch(fail)};
+  send=m=>{S=apply(S,m);draw();F.setDoc(state,{...S,bahis:window.salonMiktar}).catch(fail)};
   F.onSnapshot(move,s=>{const d=s.data();if(!d||d.n!==S.n||S.turn!=='b')return;const m=moves(S.b,'b').find(m=>m.from===d.from&&m.to===d.to);if(m)send(m)},fail)
  }else send=m=>{const n=S.n;S=apply(S,m);draw();F.setDoc(move,{n,from:m.from,to:m.to}).catch(fail)}
 }

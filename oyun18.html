@@ -117,7 +117,7 @@ html body .c.c .resim{width:74%;height:80%;right:0;bottom:2px}
 body:has(#oyun:not([hidden])) #mbd{position:fixed;top:2px;right:4px;margin:0;z-index:12;gap:0;font-size:9px}
 body:has(#oyun:not([hidden])) #mbd svg{width:32px;height:32px}body:has(#oyun:not([hidden])) #mbd .uzun{display:none}body:has(#oyun:not([hidden])) #mbd .kisa{display:block}
 body:has(#oyun:not([hidden])) #bas{padding-right:56px}
-</style></head><body><script type="module" src="kapi.js"></script>
+</style></head><body><script type="module" src="kapi.js?v=5"></script>
 <h1>Eşli Batak</h1><small id="surum">Sürüm 17</small>
 <div id="giris"><input id="nick" maxlength="12" placeholder="Takma adın"><br>
 <button id="bgac">🖼️ Arka plan seç</button><br><button id="kur">Oda kur</button><br><input id="kod" maxlength="5" placeholder="Oda kodu"><button id="katil">Katıl</button></div>
@@ -249,6 +249,7 @@ let qStart=0,qSeen;
 const send=v=>{$('act').innerHTML='';const id=G.q.id;if(G.q.type==='card'){mine={c:mine.c.filter(c=>c!==v),legal:[]};G.T=[...G.T,{p:me,c:v}];G.q=null;show();setDoc(doc(ref,'moves','s'+me),{id,v}).catch(fail);return}setDoc(doc(ref,'moves','s'+me),{id,v}).catch(fail)};
 function show(){
  const name=p=>room['s'+p].name,t=me%2,q=G.q,my=q&&q.p===me;
+ if(G.kazanan!==undefined)window.masaBitir&&window.masaBitir(G.kazanan<0?0:G.kazanan===me%2?1:-1);else window.masaAc&&window.masaAc(G.bahis);
  $('bilgi').innerHTML=`El <b>${G.no}/${G.total}</b> <span class="koz${G.trump===1||G.trump===2?' kirmizi':''}">KOZ <i>${G.trump<0?'?':SY[G.trump]}</i>${G.trump<0?'':' ('+['Maça','Kupa','Karo','Sinek'][G.trump]+')'}</span>${G.bidder>=0?` <span class="ihale">★ İhale: ${name(G.bidder).replace(/</g,'&lt;')}</span>`:''}<div class="kutu"><div>Biz<b>${G.took[t]} / ${G.goal[t]}</b></div><div>Onlar<b>${G.took[1-t]} / ${G.goal[1-t]}</b></div></div>`;
  if(q&&q.id!==qSeen){qSeen=q.id;qStart=Date.now()}
  $('masa').innerHTML=[0,1,2,3].map(r=>{const p=(me+r)%4,x=G.T.find(x=>x.p===p),e=document.createElement('i');e.textContent=bubble&&bubble.k==='s'+p?bubble.text:name(p);const n=13-G.tricks-(x?1:0);
@@ -292,7 +293,7 @@ async function game(total){
  const bots={};KEYS.forEach((k,i)=>{if(!room[k])bots[k]={uid,name:'Bot '+i,ready:true,bot:true}});
  if(Object.keys(bots).length){await updateDoc(ref,bots);room={...room,...bots}}
  KEYS.forEach((k,p)=>{if(!room[k].bot)onSnapshot(doc(ref,'moves',k),m=>{const d=m.data();if(d&&pending&&pending.p===p&&d.id===pending.id&&pending.opts.includes(d.v))pending.end(d.v)},fail)});
- const score=[0,0];S={tema,bidder:-1,tricks:0,win:-1,no:0,total,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:'',hist:[],q:null};
+ const score=[0,0];S={bahis:window.salonMiktar,tema,bidder:-1,tricks:0,win:-1,no:0,total,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:'',hist:[],q:null};
  for(let no=1;no<=total;no++){
   const d=range(0,51);for(let i=51;i;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
   H=range(0,3).map(p=>d.slice(p*13,p*13+13));Object.assign(S,{no,trump:-1,T:[],took:[0,0],goal:['–','–'],msg:'',bidder:-1,tricks:0,win:-1});
@@ -321,10 +322,11 @@ async function game(total){
    if(ciz&&(S.took[t]>=11||S.took[1-t]>=3))break
   }
   const bid=`${nm(who)} ${ciz?'çiz':S.goal[t]} ${SY[S.trump]}`;
-  if(ciz){const w=S.took[t]>=11?t:1-t;S.msg=`Oyun bitti. Kazanan takım ${w+1}: ${nm(w)} ve ${nm(w+2)}.`;const r=S.took[t]>=11?'tuttu':'battı';S.hist.push({bid,a:t?'–':r,b:t?r:'–'});break}
+  if(ciz){const w=S.took[t]>=11?t:1-t;S.kazanan=w;S.msg=`Oyun bitti. Kazanan takım ${w+1}: ${nm(w)} ve ${nm(w+2)}.`;const r=S.took[t]>=11?'tuttu':'battı';S.hist.push({bid,a:t?'–':r,b:t?r:'–'});break}
   const pts=[0,1].map(i=>S.took[i]>=S.goal[i]?S.goal[i]*10+S.took[i]-S.goal[i]:-S.goal[i]*10);
   score[0]+=pts[0];score[1]+=pts[1];S.hist.push({bid,a:pts[0],b:pts[1]});
   const sum=`Takım 1 (${nm(0)}, ${nm(2)}): ${score[0]}. Takım 2 (${nm(1)}, ${nm(3)}): ${score[1]}.`;
+  if(no===total)S.kazanan=score[0]===score[1]?-1:score[0]>score[1]?0:1;
   S.msg=no===total?'Oyun bitti. '+sum:no===total-1?'Toplama: '+sum:'El bitti.';push();await wait(no===total-1?6000:2500)
  }
  S.q=null;await push()

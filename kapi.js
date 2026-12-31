@@ -20,6 +20,9 @@ window.masaAc=m=>{if(masa)return true;m=m||window.salonMiktar;
 window.masaBitir=r=>{if(!masa)return;// Kasa %2 alır: ödemeler %98 üzerinden
  const p=Math.floor((r>0?2*masa:r===0?masa:0)*98/100),m=masa;masa=0;if(p)window.salonIsle(p).catch(()=>not_('Ödeme kaydedilemedi.'));
  window.salonMesgul=false;if(secim)secim.hidden=false;not_(r>0?`Kazandın: ${p} ödendi`:r<0?`Kaybettin: -${m}`:`Berabere: ${p} geri döndü`);window.salonYenile&&window.salonYenile()};
+// Bakiye her oyunda sağ üstte görünür
+const rozet=document.createElement('div');rozet.textContent='💰 …';rozet.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);right:calc(env(safe-area-inset-right,0px) + 4px);z-index:9500;background:#10314f;border:2px solid #e2ad4c;border-radius:10px;padding:3px 9px;color:#ffe9a6;font:bold 13px Arial;pointer-events:none';
+document.body.append(rozet);const st=document.createElement('style');st.textContent='#mbd{top:30px!important}';document.head.append(st);
 try{
  const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
  const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(V+x+'.js')));
@@ -36,6 +39,6 @@ try{
   window.salonYenile=uygula;// Üye ve kasa aynı anda değişir; hiçbir puan yoktan var olmaz
   const kasa=F.doc(db,'kasa','ana');F.onSnapshot(kasa,s=>window.salonKasa=s.data()?.bakiye,()=>{});
   window.salonIsle=n=>{const b=F.writeBatch(db);b.update(ref,{bakiye:F.increment(n)});b.update(kasa,{bakiye:F.increment(-n)});return b.commit()};
-  F.onSnapshot(ref,s=>{son=s.data()||{};window.salonBakiye=son.bakiye||0;uygula();dispatchEvent(new CustomEvent('bakiye',{detail:son.bakiye||0}))},()=>yaz('Bağlantı ya da izin hatası.'));
+  F.onSnapshot(ref,s=>{son=s.data()||{};window.salonBakiye=son.bakiye||0;rozet.textContent='💰 '+window.salonBakiye.toLocaleString('tr');uygula();dispatchEvent(new CustomEvent('bakiye',{detail:son.bakiye||0}))},()=>yaz('Bağlantı ya da izin hatası.'));
   setInterval(bildir,30000);document.addEventListener('visibilitychange',bildir)});
 }catch(e){yaz('Bağlantı kurulamadı. Sayfayı yenile.')}

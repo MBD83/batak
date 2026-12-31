@@ -114,7 +114,7 @@ body #ust .rakip{width:56%;height:52px;flex:none}
 .t.oy{background:linear-gradient(160deg,#fffefa,#e6dfca);outline:2px solid #ffcf33}.t.oy i{display:none}
 .t.sahte b{color:var(--c)}
 .yuva.islek{position:relative}.yuva.islek::after{content:"▲ işlek";position:absolute;left:0;right:0;bottom:-6px;z-index:3;font:bold 8px/9px Arial;color:#fff;background:#d4191f;border-radius:3px}
-</style></head><body><script type="module" src="kapi.js"></script>
+</style></head><body><script type="module" src="kapi.js?v=5"></script>
 <h1>101 Okey <small style="font-size:11px">sürüm 9</small></h1>
 <div id="kur"><p>Eşli mi tek mi?</p><button id="e1" onclick="opt('esli',true)">Eşli</button><button id="e0" class="on" onclick="opt('esli',false)">Tek</button>
 <p>Katlamalı mı?</p><button id="k1" onclick="opt('katla',true)">Katlamalı</button><button id="k0" class="on" onclick="opt('katla',false)">Katlamasız</button>
@@ -289,7 +289,7 @@ function moveTo(id,to){const from=slots.indexOf(id);if(from<0||from===to)return;
 function duvar(p){const n=G.hands[p].length,a=Math.ceil(n/2),sira=k=>`<div class="dizi">${'<i></i>'.repeat(k)}${'<s></s>'.repeat(Math.max(0,12-k))}</div>`;
  return `<div class="rakip"><span>${nm()[p]} · ${n}${G.opened[p]?' · açtı':''}</span><div class="ic">${sira(a)}${sira(n-a)}</div></div>`}
 function render(){
- if(!G)return;const N=nm(),my=myTurn();
+ if(!G)return;const N=nm(),my=myTurn();if(G.over&&window.masaBitir)window.masaBitir(G.winner===0?1:-1);
  $('skor').innerHTML=(G.esli?[['Biz',G.score[0]],['Onlar',G.score[1]]]:G.score.map((x,i)=>[N[i],x])).map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('');
  $('bilgi').innerHTML=`El ${G.hand}/5 · Okey <b style="color:${G.okC===3?'#fff':COL[G.okC]}">${CN[G.okC]} ${G.okV}</b>`;
  for(const [id,p] of [['ust',2],['sag',1],['sol',3]]){$(id).innerHTML=duvar(p);$(id).classList.toggle('sira',G.turn===p)}
@@ -327,5 +327,5 @@ function drop(e){const d=drag;if(!d)return;drag=null;if(d.g)d.g.remove();if(e.ty
  render()}
 document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
 function opt(k,v){OPT[k]=v;const p=k==='esli'?'e':'k';$(p+'1').classList.toggle('on',v);$(p+'0').classList.toggle('on',!v)}
-function baslat(){G={esli:OPT.esli,katla:OPT.katla,score:[0,0,0,0],starter:0,over:false};newHand();slots.fill(null);sync();$('kur').hidden=true;$('oyun').hidden=false;document.body.classList.add('oyunda');atik=0;dagit()}
+function baslat(){if(!(window.masaAc&&window.masaAc()))return;G={esli:OPT.esli,katla:OPT.katla,score:[0,0,0,0],starter:0,over:false};newHand();slots.fill(null);sync();$('kur').hidden=true;$('oyun').hidden=false;document.body.classList.add('oyunda');atik=0;dagit()}
 </script></body></html>

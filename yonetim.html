@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yönetici</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px 14px;background:radial-gradient(circle at 50% 20%,#2f8a45,#0d3319 85%) fixed,#0d3319;color:#fff;font:16px Arial;text-align:center}
+h1{color:#ffd86b;text-shadow:0 4px 0 #5a2a08;margin:6px 0 16px}main>*{max-width:420px;margin-left:auto;margin-right:auto}[hidden]{display:none!important}
+input,button{font:inherit;padding:11px 14px;margin:4px;border-radius:12px;border:2px solid #e2ad4c;background:#0b2238;color:#fff}button{font-weight:bold;background:#4a1f0d}
+a{display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px;border-radius:18px;border:3px solid #e2ad4c;color:#fff;text-decoration:none;font:bold 22px Arial}a i{font-style:normal;font-size:34px;width:46px}
+.kart{background:#0007;border:2px solid #e2ad4c;border-radius:14px;padding:12px;margin-top:10px;margin-bottom:10px}.para{font:900 34px Georgia;color:#ffd86b}
+.uye input{width:110px;padding:8px}.uye button{padding:8px 12px}#imza{margin-top:18px;font-size:13px;color:#ffe9a6}#imza svg{width:54px;height:54px;display:block;margin:auto}
+.kilit a{opacity:.35;pointer-events:none}.cev{color:#5cff7a}</style></head><body><h1>Yönetici Paneli</h1><main>
+<a href="index.html" style="background:#4a1f0d">← Salona dön</a>
+<div id="kilit" class="kart"><p>Yönetici şifreni yaz</p><input id="sifre" type="password" autocomplete="off"><button id="ac">Aç</button></div>
+<div id="panel" hidden><div class="kart">Kasa<div class="para" id="kasa">…</div><small id="toplam"></small><br><button id="esitle">Kasayı 500.000 toplamına eşitle</button></div>
+<div class="kart"><b>Şu an çevrim içi</b><div id="aktif"></div></div><div id="uyeler"></div></div></main><p id="durum"></p>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(V+x+'.js')));
+const app=initializeApp({apiKey:"AIzaSyCPGRGMOsLPk0468BFNuUX6HefsiBxmCZ8",authDomain:"esli-batak-c68d5.firebaseapp.com",projectId:"esli-batak-c68d5",appId:"1:1024818566390:web:e967cf07d7b1502886c8d7"},'salon');
+const auth=A.getAuth(app),db=F.getFirestore(app),$=i=>document.getElementById(i);
+const say=t=>$('durum').textContent=t,fail=e=>say(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Şifre yanlış.':e.code==='permission-denied'?'İzin yok.':'Hata: '+(e.code||e.message));
+let user=null;
+A.onAuthStateChanged(auth,u=>{user=u;if(!u||u.email!=='mbd63@mbd.local'){$('kilit').hidden=true;say('Bu sayfa yalnızca yöneticiye açık. Salondan giriş yap.')}});
+$('ac').onclick=async()=>{if(!user)return;try{
+ await A.reauthenticateWithCredential(user,A.EmailAuthProvider.credential(user.email,$('sifre').value));
+ $('sifre').value='';$('kilit').hidden=true;$('panel').hidden=false;say('');
+ const kr=F.doc(db,'kasa','ana');if(!(await F.getDoc(kr)).exists())await F.setDoc(kr,{bakiye:500000});
+ F.onSnapshot(kr,s=>{kasaPara=s.data().bakiye;liste()},fail);
+ F.onSnapshot(F.collection(db,'users'),s=>{hepsi=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));liste()},fail);
+ setInterval(liste,15000)}catch(e){fail(e)}};
+$('esitle').onclick=()=>{const k=500000-hepsi.reduce((a,u)=>a+u.bakiye,0);F.updateDoc(F.doc(db,'kasa','ana'),{bakiye:k}).then(()=>say('Kasa eşitlendi.')).catch(fail)};
+// Sayfadan ayrılınca panel kapanır, dönüşte yine şifre ister
+document.addEventListener('visibilitychange',()=>{if(document.hidden){$('panel').hidden=true;if(user)$('kilit').hidden=false}else if(!$('kilit').hidden)say('')});
+$('ac').addEventListener('click',()=>{});
+let hepsi=[],kasaPara=0;const kartlar={};
+const cevrim=k=>k.son&&Date.now()-k.son.toMillis()<75000;
+function liste(){
+ const uyePara=hepsi.reduce((a,k)=>a+k.bakiye,0);$('kasa').textContent=kasaPara.toLocaleString('tr');$('toplam').textContent=`Üyelerde ${uyePara.toLocaleString('tr')} · Toplam ${(kasaPara+uyePara).toLocaleString('tr')}`;
+ const akt=hepsi.filter(cevrim);$('aktif').textContent='';
+ akt.forEach(k=>{const p=document.createElement('div');p.className='cev';p.textContent=`● ${k.ad}: ${k.oyun||'Salon'}`;$('aktif').append(p)});if(!akt.length)$('aktif').textContent='Kimse yok';
+ [...hepsi].sort((a,b)=>!!b.talep-!!a.talep||a.ad.localeCompare(b.ad)).forEach(k=>{
+  let d=kartlar[k.id];
+  if(!d){d=kartlar[k.id]=document.createElement('div');d.className='uye kart';d.innerHTML='<div></div><small></small><br><input type="number" inputmode="numeric" placeholder="Miktar"><button>Onayla</button><button>Düş</button><button>Engelle</button>';
+   const [on,dus,eng]=d.querySelectorAll('button'),r=F.doc(db,'users',k.id),ad=k.ad;
+   const yap=yon=>{const m=Math.floor(+d.querySelector('input').value||0);if(m<0||(yon<0&&!m))return say('Miktar yaz.');
+    F.runTransaction(db,async t=>{const kr=F.doc(db,'kasa','ana'),ks=(await t.get(kr)).data().bakiye,v=(await t.get(r)).data(),b=Math.max(0,v.bakiye+yon*m),fark=b-v.bakiye;if(fark>ks)throw{message:'Kasada yeterli puan yok.'};if(yon>0&&!b)throw{message:'Onay için miktar yaz.'};
+     t.update(kr,{bakiye:ks-fark});t.update(r,yon>0?{bakiye:b,onay:true,talep:false}:{bakiye:b})}).then(()=>{d.querySelector('input').value='';say(yon>0?`${ad}: girişe onay verilmiştir.`:`${ad}: bakiye düşüldü.`)}).catch(fail)};
+   on.onclick=()=>yap(1);dus.onclick=()=>yap(-1);eng.onclick=()=>F.updateDoc(r,{onay:false}).then(()=>say(`${ad} engellendi.`)).catch(fail);$('uyeler').append(d)}
+  d.querySelector('div').textContent=`${k.talep?'🔔 ':''}${k.ad}: ${k.bakiye.toLocaleString('tr')}`;
+  d.querySelector('small').textContent=`${k.onay?'Onaylı':'Onay bekliyor'} · ${cevrim(k)?'Çevrim içi: '+(k.oyun||'Salon'):'Çevrim dışı'}`})
+}
+</script></body></html>
