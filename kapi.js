@@ -14,9 +14,11 @@ try{
   if(!u){yaz('Oynamak için Oyun Salonu’ndan giriş yapmalısın.');kapi.style.display='flex';return}
   const ref=F.doc(db,'users',u.uid),yonetici=u.email==='mbd63@mbd.local';let izin=false;
   const bildir=()=>{if(izin&&!document.hidden)F.updateDoc(ref,{oyun:OYUN,son:F.serverTimestamp()}).catch(()=>{})};
-  F.onSnapshot(ref,s=>{const d=s.data()||{},once=izin;izin=yonetici||(d.onay===true&&d.bakiye>0);
+  let son={};const uygula=()=>{const d=son,once=izin;izin=yonetici||(d.onay===true&&(d.bakiye>0||window.salonMesgul));
    kapi.style.display=izin?'none':'flex';
    if(!izin)yaz(d.onay?'Bakiyen bitti. Salondan yeni başvuru yap.':'Yönetici onayı bekleniyor.');
-   if(izin&&!once)bildir()},()=>yaz('Bağlantı ya da izin hatası.'));
+   if(izin&&!once)bildir()};
+  window.salonYenile=uygula;window.salonIsle=n=>F.updateDoc(ref,{bakiye:F.increment(n)});
+  F.onSnapshot(ref,s=>{son=s.data()||{};uygula();dispatchEvent(new CustomEvent('bakiye',{detail:son.bakiye||0}))},()=>yaz('Bağlantı ya da izin hatası.'));
   setInterval(bildir,30000);document.addEventListener('visibilitychange',bildir)});
 }catch(e){yaz('Bağlantı kurulamadı. Sayfayı yenile.')}
