@@ -5,7 +5,7 @@ input,button{font:inherit;padding:11px 14px;margin:4px;border-radius:12px;border
 a{display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px;border-radius:18px;border:3px solid #e2ad4c;color:#fff;text-decoration:none;font:bold 22px Arial}a i{font-style:normal;font-size:34px;width:46px}
 .kart{background:#0007;border:2px solid #e2ad4c;border-radius:14px;padding:12px;margin-top:10px;margin-bottom:10px}.para{font:900 34px Georgia;color:#ffd86b}
 .uye input{width:110px;padding:8px}.uye button{padding:8px 12px}#imza{margin-top:18px;font-size:13px;color:#ffe9a6}#imza svg{width:54px;height:54px;display:block;margin:auto}
-</style></head><body><h1>Oyun Salonu</h1><main>
+</style></head><body><h1>Oyun Salonu <small style="font-size:12px">sürüm 2</small></h1><main>
 <div id="giris" class="kart"><input id="ad" maxlength="15" placeholder="Kullanıcı adı" autocapitalize="none"><input id="sifre" type="password" placeholder="Şifre (en az 6)"><br><button id="gir">Giriş yap</button><button id="uye">Üye ol</button></div>
 <div id="salon" hidden>
 <div class="kart"><div id="kim"></div><div class="para" id="bakiye">0</div><button id="talep">Bakiye başvurusu yap</button><button id="cik">Çıkış</button></div>
@@ -35,7 +35,7 @@ A.onAuthStateChanged(auth,async u=>{
   $('kim').textContent=ad;$('kimlik').textContent='Kimlik (UID): '+u.uid;
   dur.push(F.onSnapshot(ref,s=>{const d=s.data();if(!d)return;$('bakiye').textContent=d.bakiye.toLocaleString('tr');$('talep').disabled=d.talep;$('talep').textContent=d.talep?'Başvurun bekliyor':'Bakiye başvurusu yap'},fail));
   $('talep').onclick=()=>F.updateDoc(ref,{talep:true}).catch(fail);
-  if((await F.getDoc(F.doc(db,'admins',u.uid))).exists()){$('yonetim').hidden=false;dur.push(F.onSnapshot(F.collection(db,'users'),liste,fail))}
+  if(u.email==='mbd63@mbd.local'){$('yonetim').hidden=false;dur.push(F.onSnapshot(F.collection(db,'users'),liste,fail))}
  }catch(e){fail(e)}
 });
 function liste(s){
