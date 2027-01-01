@@ -1,6 +1,6 @@
 // Onay kapısı: oyuna yalnızca onaylı ve bakiyesi olan üye girer; hangi oyunda olduğunu bildirir
 const sayfa=location.pathname.split('/').pop();
-const OYUN={'rulet.html':'Rulet','okey109.html':'101 Okey','oyun18.html':'Batak','tavla6.html':'Tavla','dama4.html':'Dama'}[sayfa]||sayfa;
+const OYUN={'rulet.html':'Rulet','okey111.html':'101 Okey','oyun18.html':'Batak','tavla6.html':'Tavla','dama4.html':'Dama'}[sayfa]||sayfa;
 const kapi=document.createElement('div');
 kapi.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b2238;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:bold 18px Arial';
 kapi.innerHTML='<div></div><a href="index.html" style="color:#ffd86b">Oyun Salonu’na git</a>';
