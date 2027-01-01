@@ -1,0 +1,193 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>VIP Poker</title><style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#3a2a14,#0b0704 70%);color:#fff;font:12px Arial;text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+[hidden]{display:none!important}button,select{font:bold 13px Arial;border:1px solid #e8c468;border-radius:20px;padding:9px 12px;color:#ffe9ab;background:linear-gradient(#3b2a12,#150d04);box-shadow:0 3px 0 #000,inset 0 1px 0 #ffe9ab44}button:disabled{opacity:.3}
+#ust{display:flex;gap:6px;align-items:center;padding:4px 6px}#ust button,#ust select{padding:4px 9px;font-size:11px}#ust b{flex:1;font:900 15px Georgia;background:linear-gradient(#fff3bd,#c8932f 55%,#ffe28a);-webkit-background-clip:text;background-clip:text;color:transparent}#ses{margin-right:78px}
+#sahne{position:relative;flex:1;min-height:0;perspective:1100px}
+#kece{position:absolute;inset:26px 22px 34px;border-radius:48%/32%;border:13px solid #3a1d0b;transform:rotateX(9deg);transform-style:preserve-3d;background:radial-gradient(circle at 2px 2px,#ffffff0c 1px,#0000 0) 0 0/5px 5px,radial-gradient(ellipse at 50% 42%,#12885a,#07482f 58%,#03261a);box-shadow:0 0 0 3px #d8ae4e,0 0 0 8px #1a0d05,0 0 0 10px #8c6a26,0 22px 40px #000,inset 0 0 0 3px #d8ae4e88,inset 0 0 50px #000c}
+#kece::after{content:"MBD VIP POKER";position:absolute;left:0;right:0;top:62%;font:900 17px Georgia;letter-spacing:3px;color:#e8c46855}
+#isik{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% 40%,#fff6d026,#0000 70%);mix-blend-mode:screen;z-index:1}
+.koltuk{position:absolute;width:96px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:3}.koltuk.soluk{opacity:.45}
+.eli{display:flex;min-height:50px;justify-content:center}.eli .kart+.kart{margin-left:-12px}
+.isim{background:linear-gradient(#222c,#000d);border:1px solid #e8c46888;border-radius:10px;padding:2px 7px;font-weight:bold;white-space:nowrap;font-size:11px;min-width:82px}.isim small{display:block;color:#ffd970;font-size:11px}.koltuk.sira .isim{border-color:#fff3bd;box-shadow:0 0 14px 3px #ffd34d}.koltuk.kazan .isim{background:linear-gradient(#b98a23,#6b4a0c);box-shadow:0 0 18px 5px #ffd34d}
+.d{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;background:#fff;color:#111;font:bold 9px/15px Arial;margin-left:3px}
+.balon{position:absolute;top:-16px;background:#fff;color:#1a1206;border-radius:10px;padding:3px 9px;font:bold 11px Arial;white-space:nowrap;box-shadow:0 3px 8px #000a;z-index:6;animation:pop .25s cubic-bezier(.3,1.8,.5,1)}.balon::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid #0000;border-top-color:#fff}@keyframes pop{from{transform:scale(.3);opacity:0}}
+.kart{width:36px;height:52px;flex:none;perspective:500px}.ic{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1.2)}.kart.kapali .ic{transform:rotateY(180deg)}
+.on,.arka{position:absolute;inset:0;border-radius:5px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 6px #000b}
+.on{background:linear-gradient(135deg,#fff,#eae5d6);color:#121212;font:bold 14px/1 Georgia}.on.k{color:#c1121f}.on b{position:absolute;left:3px;top:3px}.on span{position:absolute;right:3px;bottom:2px;font-size:21px}
+.arka{transform:rotateY(180deg);border:2px solid #f4e3b0;background:repeating-linear-gradient(45deg,#16234d 0 3px,#243a7c 3px 6px)}
+.buyuk .kart,.kart.buyuk{width:46px;height:66px}.buyuk .on,.kart.buyuk .on{font-size:18px}.buyuk .on span,.kart.buyuk .on span{font-size:27px}
+#orta{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+#ortak{display:flex;gap:4px;min-height:66px;justify-content:center}#pot{background:#000b;border:1px solid #e8c468;border-radius:12px;padding:2px 12px;font:bold 13px Georgia;color:#ffe9ab}#potfis{position:relative;width:60px;height:30px}
+#krupiye{position:absolute;left:50%;top:2px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;z-index:4;white-space:nowrap}#deste{width:28px;height:40px;border:2px solid #f4e3b0;border-radius:4px;background:repeating-linear-gradient(45deg,#16234d 0 3px,#243a7c 3px 6px);box-shadow:1px 1px 0 #ddd,2px 2px 0 #bbb,3px 3px 0 #ddd,4px 6px 8px #000}
+#soz{background:#fff;color:#1a1206;border-radius:10px;padding:3px 9px;font:bold 11px Arial}
+.yigin{position:absolute;width:44px;height:34px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.fis{position:absolute;left:11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--c) 0 48%,#fff 50% 57%,#0000 59%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 2px 0 #0009,0 4px 5px #0008}
+.yigin em{position:absolute;left:-12px;right:-12px;top:27px;font:bold 11px Arial;color:#ffe9ab;text-shadow:0 1px 3px #000}
+#alt{padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));min-height:128px;display:flex;flex-direction:column;justify-content:center;gap:6px}.sira_{display:flex;gap:6px;justify-content:center;align-items:center}#hamle .sira_>button{flex:1}#kay{flex:1;accent-color:#e8c468}
+#mesaj{font:bold 13px Georgia;color:#ffe9ab;min-height:16px}
+</style></head><body>
+<script>window.yalniz=()=>{window.YALNIZ=true;addEventListener('DOMContentLoaded',()=>{bakiye=5000;ciz()})}</script>
+<script type="module" src="kapi.js?v=9" onerror="window.yalniz()"></script>
+<div id="ust"><button onclick="location.href='index.html'">☰</button><select id="masaS"><option value="10">Kör 10/20</option><option value="50">Kör 50/100</option><option value="100">Kör 100/200</option></select><b>VIP HOLD’EM</b><button id="ses">🔊</button></div>
+<div id="sahne"><div id="kece"></div><div id="isik"></div>
+<div id="krupiye"><div id="deste"></div><div id="soz">Krupiye: Hoş geldiniz.</div></div>
+<div id="orta"><div id="pot">Pot 0</div><div id="ortak" class="buyuk"></div><div id="potfis" class="yigin" style="position:relative;transform:none"></div></div>
+<div id="koltuklar"></div><div id="fisler"></div></div>
+<div id="alt"><div id="mesaj">“Dağıt” ile eli başlat.</div>
+<div id="hamle" hidden><div class="sira_"><button data-k="0.5">½ Pot</button><button data-k="1">Pot</button><input type="range" id="kay"><button data-k="all">All-in</button></div><div class="sira_" style="margin-top:6px"><button id="pas">Pas</button><button id="gor">Gör</button><button id="art">Artır</button></div></div>
+<div class="sira_" id="bas"><button id="dagit" style="padding:12px 40px">Dağıt</button></div></div>
+<script>
+const $=i=>document.getElementById(i),bekle=ms=>new Promise(r=>setTimeout(r,window.HIZLI?0:ms)),rnd=(a,b)=>a+Math.random()*(b-a);
+// ================= KART VE EL DEĞERİ =================
+const SUIT='♠♥♦♣',ADI={11:'J',12:'Q',13:'K',14:'A'},KAT=['Yüksek kart','Per','Döper','Üçlü','Kent','Floş','Full','Kare','Sıralı floş'];
+const rastI=m=>{const a=new Uint32Array(1),L=Math.floor(4294967296/m)*m;do crypto.getRandomValues(a);while(a[0]>=L);return a[0]%m};
+function yeniDeste(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});for(let i=51;i;i--){const j=rastI(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
+const paket=(k,a)=>k*759375+[0,1,2,3,4].reduce((t,i)=>t*15+(a[i]||0),0);
+function kent(set){for(let h=14;h>=5;h--){let i=0;while(i<5&&set.has(h-i===1?14:h-i))i++;if(i===5)return h}return 0}
+function degerle(c){
+ const say=new Map(),renk=[[],[],[],[]];for(const k of c){say.set(k.r,(say.get(k.r)||0)+1);renk[k.s].push(k.r)}
+ const f=renk.find(x=>x.length>=5);if(f){const h=kent(new Set(f));if(h)return paket(8,[h])}
+ const g=[...say].sort((a,b)=>b[1]-a[1]||b[0]-a[0]),r=g.map(x=>x[0]),diger=(...h)=>r.filter(x=>!h.includes(x)).sort((a,b)=>b-a);
+ if(g[0][1]===4)return paket(7,[r[0],diger(r[0])[0]]);
+ if(g[0][1]===3&&g[1]&&g[1][1]>=2)return paket(6,[r[0],r[1]]);
+ if(f)return paket(5,[...f].sort((a,b)=>b-a).slice(0,5));
+ const h=kent(new Set(r));if(h)return paket(4,[h]);
+ if(g[0][1]===3)return paket(3,[r[0],...diger(r[0]).slice(0,2)]);
+ if(g[0][1]===2&&g[1]&&g[1][1]===2)return paket(2,[r[0],r[1],diger(r[0],r[1])[0]]);
+ if(g[0][1]===2)return paket(1,[r[0],...diger(r[0]).slice(0,3)]);
+ return paket(0,diger().slice(0,5))}
+const kategori=v=>Math.floor(v/759375);
+// Monte Carlo: kalan kartlarla kazanma olasılığı
+function olasilik(el,ortak,rakip,n=260){
+ const bilinen=new Set([...el,...ortak].map(k=>k.r*4+k.s)),kalan=[];for(let r=2;r<=14;r++)for(let s=0;s<4;s++)if(!bilinen.has(r*4+s))kalan.push({r,s});
+ let puan=0;for(let t=0;t<n;t++){let u=kalan.length;const cek=()=>{const i=Math.random()*u|0;u--;[kalan[i],kalan[u]]=[kalan[u],kalan[i]];return kalan[u]};
+  const o=[...ortak];while(o.length<5)o.push(cek());const ben=degerle([...el,...o]);let iyi=0,esit=0;
+  for(let p=0;p<rakip&&!iyi;p++){const v=degerle([cek(),cek(),...o]);if(v>ben)iyi=1;else if(v===ben)esit++}
+  if(!iyi)puan+=1/(esit+1)}
+ return puan/n}
+// ================= YAPAY ZEKÂ KARAKTERLERİ =================
+// sik: pas eğilimi, agr: artırma eğilimi, blof: blöf oranı
+const KARAKTER=[{ad:'Kemal',tip:'Temkinli',sik:.12,agr:.18,blof:.03},{ad:'Selin',tip:'Agresif',sik:-.04,agr:.6,blof:.12},{ad:'Vedat',tip:'Blöfçü',sik:-.02,agr:.4,blof:.34},{ad:'Aylin',tip:'Dengeli',sik:.03,agr:.34,blof:.1}];
+function karar(p){
+ const rakip=P.filter(x=>x!==p&&!x.pas).length,e=olasilik(p.el,ortak,rakip),adil=1/(rakip+1),guc=e/adil,cagri=Math.min(enYuksek-p.bahis,p.fis),pot=potToplam(),oran=cagri/(pot+cagri||1),k=p.k;
+ const art=kat=>({t:'art',hedef:Math.round((enYuksek+Math.max(minArt,(pot+cagri)*kat))/kor)*kor});
+ const blof=Math.random()<k.blof;
+ if(!cagri){if(guc>1.35+k.sik&&Math.random()<.35+k.agr)return art(rnd(.5,1));if(blof)return art(rnd(.4,.8));return{t:'gor'}}
+ if(e>.82||(guc>1.9&&Math.random()<k.agr))return art(rnd(.6,1.1));
+ if(guc>1.35&&Math.random()<k.agr*.6)return art(rnd(.4,.8));
+ if(blof&&cagri<=p.fis*.15&&Math.random()<.5)return art(rnd(.6,1));
+ // Pot oranı ve el gücü: ucuzsa gör, pahalıysa güçlü el iste
+ const esik=oran+k.sik+(cagri>p.fis*.4?.14:0);
+ if(e>=esik||(!ortak.length&&cagri<=kor*2&&guc>.8+k.sik*2))return{t:'gor'};
+ return{t:'pas'}}
+// ================= SES (Web Audio) =================
+let ac,gurultu,sesli=true;
+addEventListener('pointerdown',()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!gurultu){gurultu=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=gurultu.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}});
+function zarf(kaynak,tip,f,q,ses,sure,t){const s=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+t;s.type=tip;s.frequency.value=f;s.Q.value=q;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(ses,n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+sure);kaynak.connect(s);s.connect(g);g.connect(ac.destination);kaynak.start(n);kaynak.stop(n+sure)}
+function hisirti(f=1400,sure=.14,t=0){if(!ac||!sesli||!gurultu)return;const b=ac.createBufferSource();b.buffer=gurultu;zarf(b,'bandpass',f,.8,.7,sure,t)}
+function ton(f,t=0,sure=.3,tip='sine',ses=.2){if(!ac||!sesli)return;const o=ac.createOscillator();o.type=tip;o.frequency.value=f;zarf(o,'lowpass',6000,.5,ses,sure,t)}
+const fisSes=()=>{for(let i=0;i<4;i++){const t=i*.045+Math.random()*.015;ton(rnd(3100,4600),t,.04,'triangle',.18);hisirti(5200,.025,t)}};
+const kazanSes=()=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>{ton(f,i*.07,.9,'sine',.16);ton(f*2,i*.07,.5,'sine',.04)});
+const kaybetSes=()=>{ton(196,0,.5,'triangle',.25);ton(146.8,.18,.7,'triangle',.25)};
+// ================= OYUN DURUMU =================
+const YER=[[50,89],[13,66],[15,25],[85,25],[87,66]],BAHISYER=[[50,69],[33,61],[32,30],[68,30],[67,61]];
+let P=[{ad:'Sen',tip:'',ben:true}].concat(KARAKTER.map(k=>({ad:k.ad,tip:k.tip,k,fis:0})));
+let bakiye=null,deste=[],ortak=[],dugme=rastI(5),enYuksek=0,minArt=20,kor=10,mesgul=false,sirada=-1,cevapBekle=null;
+const odeme=x=>window.YALNIZ?x:Math.floor(x*98/100);
+function hareket(n){bakiye+=n;if(!window.YALNIZ&&window.salonIsle)window.salonIsle(n).catch(()=>alert('Bakiye kaydedilemedi, sayfayı yenile.'))}
+addEventListener('bakiye',e=>{if(!mesgul){bakiye=e.detail;ciz()}});
+const potToplam=()=>P.reduce((a,p)=>a+(p.toplam||0),0);
+function ode(i,x){const p=P[i];x=Math.min(x,p.fis);if(x<=0)return;p.fis-=x;p.bahis+=x;p.toplam+=x;if(p.ben)hareket(-x);if(!p.fis)p.allin=true;fisSes();fisKoy(i)}
+// ================= ÇİZİM =================
+const FISR=[[500,'#6a2c91'],[100,'#17171c'],[25,'#1b7f3b'],[5,'#b3261a'],[1,'#b9b9c4']];
+function yigin(el,miktar,yazi){el.textContent='';let m=miktar,n=0;for(const[v,c]of FISR)while(m>=v&&n<10){m-=v;const f=document.createElement('i');f.className='fis';f.style.cssText=`--c:${c};bottom:${6+n*3.5}px;transform:rotate(${rnd(-40,40)}deg) translateX(${rnd(-2,2)}px)`;el.append(f);n++}if(miktar&&yazi){const e=document.createElement('em');e.textContent=miktar;el.append(e)}}
+function fisKoy(i){const p=P[i],el=p.yig;yigin(el,p.bahis,true);if(!el.animate||window.HIZLI||!p.bahis)return;const a=p.dom.getBoundingClientRect(),b=el.getBoundingClientRect();el.animate([{translate:`${a.left-b.left+20}px ${a.top-b.top+30}px`,rotate:'-60deg'},{translate:'0 0',rotate:'0deg'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
+function kur(){P.forEach((p,i)=>{const d=document.createElement('div');d.className='koltuk'+(p.ben?' buyuk':'');d.style.left=YER[i][0]+'%';d.style.top=YER[i][1]+'%';d.innerHTML='<div class="eli"></div><div class="isim"></div>';$('koltuklar').append(d);p.dom=d;p.el=[];const y=document.createElement('div');y.className='yigin';y.style.left=BAHISYER[i][0]+'%';y.style.top=BAHISYER[i][1]+'%';$('fisler').append(y);p.yig=y;p.bahis=p.toplam=0})}
+function ciz(){
+ P.forEach((p,i)=>{const fis=p.ben?(mesgul?p.fis:bakiye===null?'…':Math.min(bakiye,kor*200)):p.fis||kor*200;p.dom.lastChild.innerHTML=`${p.ad}${i===dugme?'<span class="d">D</span>':''}<small>${p.tip?p.tip+' · ':''}${fis}${p.allin?' · ALL-IN':''}</small>`;p.dom.classList.toggle('sira',i===sirada);p.dom.classList.toggle('soluk',!!p.pas)});
+ const t=potToplam();$('pot').textContent='Pot '+t;
+ const benim=sirada===0&&!!cevapBekle,p=P[0];$('hamle').hidden=!benim;$('bas').hidden=mesgul;$('masaS').disabled=mesgul;$('dagit').disabled=mesgul||bakiye===null||bakiye<kor*2;
+ document.querySelectorAll('#hamle button,#kay').forEach(b=>b.disabled=!benim);
+ if(benim){const c=Math.min(enYuksek-p.bahis,p.fis),enAz=Math.min(enYuksek+minArt,p.bahis+p.fis),enCok=p.bahis+p.fis,artabilir=!p.oynadi&&enCok>enYuksek;
+  $('gor').textContent=c?`Gör ${c}`:'Check';const k=$('kay');k.min=enAz;k.max=enCok;k.step=1;if(+k.value<enAz||+k.value>enCok)k.value=enAz;
+  $('art').disabled=k.disabled=!artabilir;document.querySelectorAll('[data-k]').forEach(b=>b.disabled=!artabilir);$('art').textContent=+k.value>=enCok?'All-in '+enCok:(enYuksek?'Artır ':'Bahis ')+k.value}}
+function balon(p,yazi,sure=1600){p.dom.querySelector('.balon')?.remove();const b=document.createElement('div');b.className='balon';b.textContent=yazi;p.dom.append(b);if(sure)setTimeout(()=>b.remove(),sure)}
+const soyle=t=>$('soz').textContent='Krupiye: '+t;
+async function kartVer(hedef,acik){
+ const c=deste.pop(),d=document.createElement('div');d.className='kart kapali';
+ d.innerHTML=`<div class="ic"><div class="on${c.s===1||c.s===2?' k':''}"><b>${ADI[c.r]||c.r}<br>${SUIT[c.s]}</b><span>${SUIT[c.s]}</span></div><div class="arka"></div></div>`;c.dom=d;hedef.append(d);hisirti(1500,.16);
+ if(d.animate&&!window.HIZLI){const a=$('deste').getBoundingClientRect(),b=d.getBoundingClientRect();d.animate([{transform:`translate3d(${a.left-b.left}px,${a.top-b.top}px,80px) rotateZ(-200deg) rotateY(180deg) scale(.7)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.17,.84,.32,1.08)'})}
+ await bekle(170);if(acik)cevir(c);return c}
+function cevir(c){if(c.dom.classList.contains('kapali')){c.dom.classList.remove('kapali');hisirti(2600,.09)}}
+async function potaTopla(){
+ const h=$('potfis').getBoundingClientRect();let var_=false;
+ for(const p of P){if(!p.bahis)continue;var_=true;if(p.yig.animate&&!window.HIZLI){const b=p.yig.getBoundingClientRect();p.yig.animate([{translate:'0 0'},{translate:`${h.left-b.left}px ${h.top-b.top}px`}],{duration:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'})}}
+ if(var_){await bekle(440);fisSes()}
+ for(const p of P){p.bahis=0;p.oynadi=false;p.yig.getAnimations?.().forEach(a=>a.cancel());p.yig.textContent=''}
+ yigin($('potfis'),potToplam());ciz()}
+// ================= BAHİS TURU =================
+async function bahisTuru(bas){
+ let i=bas;
+ while(P.filter(p=>!p.pas).length>1){
+  const oynayabilen=P.filter(p=>!p.pas&&!p.allin);
+  if(!oynayabilen.some(p=>!p.oynadi||p.bahis<enYuksek))break;
+  if(oynayabilen.length===1&&oynayabilen[0].bahis>=enYuksek)break;
+  while(P[i].pas||P[i].allin||(P[i].oynadi&&P[i].bahis>=enYuksek))i=(i+1)%5;
+  const p=P[i];sirada=i;let h;
+  if(p.ben){h=await new Promise(r=>{cevapBekle=r;ciz()});cevapBekle=null}
+  else{balon(p,'Düşünüyor…',0);ciz();await bekle(rnd(1000,2500));h=karar(p)}
+  uygula(i,h);sirada=-1;ciz();await bekle(350);i=(i+1)%5}
+ await bekle(250);await potaTopla()}
+function uygula(i,h){
+ const p=P[i],cagri=enYuksek-p.bahis;
+ if(h.t==='pas'&&cagri>0){p.pas=true;balon(p,'Pas');hisirti(700,.2);p.el.forEach(c=>c.dom.style.opacity=p.ben?.5:0)}
+ else if(h.t==='art'&&!p.oynadi&&p.bahis+p.fis>enYuksek){const enCok=p.bahis+p.fis,hedef=Math.min(enCok,Math.max(h.hedef,enYuksek+minArt)),fark=hedef-enYuksek,ilk=!enYuksek;
+  ode(i,hedef-p.bahis);enYuksek=hedef;
+  // Tam artış yapılırsa diğerleri yeniden artırabilir; eksik all-in bunu açmaz
+  if(fark>=minArt){minArt=fark;P.forEach(x=>{if(x!==p)x.oynadi=false})}
+  balon(p,p.allin?'All-in!':(ilk?'Bahis ':'Artırıyor ')+hedef)}
+ else{const c=Math.min(cagri,p.fis);if(c>0){ode(i,c);balon(p,p.allin?'All-in!':'Görüyor')}else{balon(p,'Check');ton(900,0,.05,'square',.08)}}
+ p.oynadi=true}
+// ================= EL AKIŞI =================
+async function elOyna(){
+ if(mesgul||bakiye===null||bakiye<kor*2)return;
+ if(!window.YALNIZ&&(window.salonKasa===undefined||window.salonKasa<kor*1000)){$('mesaj').textContent='Kasa bu masayı karşılayamıyor. Daha küçük masa seç.';return}
+ mesgul=true;window.salonMesgul=true;$('mesaj').textContent='';deste=yeniDeste();ortak=[];$('ortak').textContent='';$('potfis').textContent='';
+ P.forEach(p=>{p.el=[];p.dom.firstChild.textContent='';p.dom.classList.remove('kazan');p.dom.querySelector('.balon')?.remove();p.yig.textContent='';p.bahis=p.toplam=0;p.pas=p.allin=p.oynadi=false;if(p.ben)p.fis=Math.min(bakiye,kor*200);else if(p.fis<kor*20)p.fis=kor*200});
+ dugme=(dugme+1)%5;const kk=(dugme+1)%5,bk=(dugme+2)%5;soyle('Körler yatırılıyor.');enYuksek=0;minArt=kor*2;ciz();
+ ode(kk,kor);balon(P[kk],'Küçük kör');await bekle(400);ode(bk,kor*2);balon(P[bk],'Büyük kör');enYuksek=kor*2;await bekle(400);
+ soyle('Kartlar dağıtılıyor.');for(let t=0;t<2;t++)for(let n=1;n<=5;n++){const p=P[(dugme+n)%5];p.el.push(await kartVer(p.dom.firstChild,p.ben))}
+ await bahisTuru((dugme+3)%5);
+ for(const [ad,adet] of [['Flop',3],['Turn',1],['River',1]]){
+  if(P.filter(p=>!p.pas).length<2)break;
+  soyle(ad+'.');deste.pop();hisirti(900,.1);await bekle(350);for(let n=0;n<adet;n++)ortak.push(await kartVer($('ortak'),false));await bekle(250);ortak.slice(-adet).forEach(cevir);
+  enYuksek=0;minArt=kor*2;ciz();await bekle(700);await bahisTuru((dugme+1)%5)}
+ await sonuc()}
+// Yan potlar dahil dağıtım
+function dagitim(){
+ const kalan=P.filter(p=>!p.pas),puan=new Map(kalan.map(p=>[p,kalan.length>1?degerle([...p.el,...ortak]):0])),pay=new Map(),iade=new Map();let once=0;
+ for(const s of [...new Set(P.map(p=>p.toplam).filter(x=>x))].sort((a,b)=>a-b)){
+  const katan=P.filter(p=>p.toplam>=s),miktar=(s-once)*katan.length;once=s;
+  if(katan.length===1){iade.set(katan[0],(iade.get(katan[0])||0)+miktar);continue}
+  let aday=katan.filter(p=>!p.pas);if(!aday.length)aday=kalan;
+  const en=Math.max(...aday.map(p=>puan.get(p))),w=aday.filter(p=>puan.get(p)===en),b=Math.floor(miktar/w.length);
+  w.forEach((p,i)=>pay.set(p,(pay.get(p)||0)+b+(i<miktar-b*w.length?1:0)))}
+ return{kalan,puan,pay,iade}}
+async function sonuc(){
+ const{kalan,puan,pay,iade}=dagitim(),goster=kalan.length>1;sirada=-1;
+ if(goster){soyle('Showdown. Kartlar açılsın.');for(const p of kalan){p.el.forEach(cevir);balon(p,KAT[kategori(puan.get(p))],0);await bekle(450)}}
+ await bekle(500);
+ for(const [p,x] of iade){p.fis+=x;if(p.ben)hareket(x)}
+ let benKazanc=0;for(const [p,x] of pay){const net=p.ben?odeme(x):x;p.fis+=net;if(p.ben){hareket(net);benKazanc=net}p.dom.classList.add('kazan')}
+ const adlar=[...pay.keys()].map(p=>p.ad).join(', '),el=goster?' — '+KAT[kategori(Math.max(...[...pay.keys()].map(p=>puan.get(p))))]:'';
+ soyle(`${adlar} potu alıyor.`);$('mesaj').textContent=benKazanc?`Kazandın: ${benKazanc}${el}`:`${adlar} kazandı${el}.`;
+ $('potfis').textContent='';fisSes();if(benKazanc>P[0].toplam-(iade.get(P[0])||0))kazanSes();else if(P[0].toplam>kor*2||!P[0].pas)kaybetSes();
+ mesgul=false;window.salonMesgul=false;window.salonYenile&&window.salonYenile();$('dagit').textContent='Yeni el';ciz()}
+// ================= DÜĞMELER =================
+function cevap(h){if(!cevapBekle)return;const r=cevapBekle;cevapBekle=null;$('hamle').hidden=true;r(h)} // tek basışta kilitlenir
+$('pas').onclick=()=>cevap({t:P[0].bahis<enYuksek?'pas':'gor'});$('gor').onclick=()=>cevap({t:'gor'});$('art').onclick=()=>cevap({t:'art',hedef:+$('kay').value});
+$('kay').oninput=ciz;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=P[0],c=enYuksek-p.bahis;$('kay').value=b.dataset.k==='all'?p.bahis+p.fis:Math.round(enYuksek+(potToplam()+c)*+b.dataset.k);ciz()});
+$('dagit').onclick=elOyna;$('masaS').onchange=e=>{kor=+e.target.value;P.forEach(p=>p.fis=kor*200);ciz()};
+$('ses').onclick=()=>{sesli=!sesli;$('ses').textContent=sesli?'🔊':'🔇'};
+kur();P.forEach(p=>p.fis=kor*200);ciz();
+</script></body></html>
