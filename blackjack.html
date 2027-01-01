@@ -1,0 +1,138 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>VIP Blackjack</title><style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:#160b05;color:#fff;font:13px Arial;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center}
+[hidden]{display:none!important}button{font:bold 14px Arial;border:1px solid #f3d585;border-radius:22px;padding:10px 14px;background:linear-gradient(#3a2712,#170d04);color:#ffe7a0;box-shadow:0 3px 0 #000a}button:disabled{opacity:.35}
+#ust{display:flex;gap:6px;align-items:center;padding:4px 6px}#ust button{padding:5px 10px;font-size:12px}#say{font-size:11px;background:#000a;border:1px solid #f3d58566;border-radius:10px;padding:3px 8px}
+#masa{position:relative;flex:1;min-height:0;margin:0 5px;border:12px solid;border-image:repeating-linear-gradient(100deg,#7a3f17 0 9px,#5c2b0d 9px 15px,#94531f 15px 22px) 12;border-radius:18px;background:radial-gradient(circle at 2px 2px,#ffffff0b 1px,#0000 0) 0 0/5px 5px,radial-gradient(ellipse at 50% 35%,#0f7a4c,#07452b 60%,#032616);box-shadow:inset 0 0 40px #000c;display:flex;flex-direction:column;justify-content:space-between;perspective:900px}
+#yay{position:absolute;left:0;right:0;top:27%;width:100%;pointer-events:none}
+#shoe{position:absolute;right:4px;top:4px;width:52px;height:64px;background:linear-gradient(135deg,#222,#000);border:2px solid #f3d585;border-radius:6px 14px 6px 6px;transform:rotate(-8deg);box-shadow:0 5px 10px #000b;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px;color:#f3d585;z-index:3}
+.el{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:104px;justify-content:center;z-index:2}.kartlar{display:flex;justify-content:center;min-height:84px}
+.puan{background:#000b;border:1px solid #f3d585;border-radius:12px;padding:1px 10px;font-weight:bold;min-height:18px}.puan:empty{visibility:hidden}
+#eller{display:flex;justify-content:center;gap:6px}#eller .el.aktif .puan{background:#f3d585;color:#231300;box-shadow:0 0 12px #ffd34d}#eller .kart+.kart{margin-left:-30px}#krupiye .kart+.kart{margin-left:-20px}
+.kart{width:56px;height:82px;flex:none;perspective:600px}.ic{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s}.kart.kapali .ic{transform:rotateY(180deg)}
+.on,.arka{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 7px #000a}
+.on{background:linear-gradient(135deg,#fff,#ece8dc);color:#111;font:bold 17px Georgia}.on.k{color:#c1121f}.on b{position:absolute;left:4px;top:3px;line-height:1;text-align:center}.on span{position:absolute;right:5px;bottom:3px;font-size:32px;line-height:1}
+.arka{transform:rotateY(180deg);border:3px solid #fff;background:repeating-linear-gradient(45deg,#7b0f1c 0 4px,#a81d2d 4px 8px)}
+#orta{display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}#mesaj{font:bold 15px Georgia;color:#ffe7a0;text-shadow:0 2px 4px #000;min-height:20px;padding:0 60px}
+#daire{position:relative;width:86px;height:86px;border-radius:50%;border:3px double #f3d585;display:flex;align-items:center;justify-content:center;color:#f3d58599;font:bold 11px Georgia;margin-bottom:6px}
+.cip{width:46px;height:46px;border-radius:50%;padding:0;flex:none;border:0;background:radial-gradient(circle,var(--c) 0 52%,#fff 53% 58%,#0000 59%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);color:#fff;font:bold 13px Arial;text-shadow:0 1px 3px #000;box-shadow:0 3px 0 #000c,inset 0 0 0 1px #0006}
+#daire .cip{position:absolute;left:18px;width:44px;height:44px;pointer-events:none}
+#alt{padding:5px 4px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}.sira{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;align-items:center}
+#tablo{position:fixed;inset:0;background:#000e;z-index:50;overflow:auto;padding:10px}table{border-collapse:collapse;margin:4px auto 10px;font-size:11px}td,th{border:1px solid #444;width:27px;height:19px;text-align:center}.H{background:#b3261a}.S{background:#d9a400;color:#000}.D{background:#1565c0}.P{background:#2e7d32}
+#uyari{position:fixed;left:50%;top:40%;translate:-50% -50%;z-index:40;background:#170d04;border:2px solid #f3d585;border-radius:14px;padding:16px 22px;font:bold 17px Georgia;white-space:nowrap}
+</style></head><body>
+<script>window.yalniz=()=>{window.YALNIZ=true;addEventListener('DOMContentLoaded',()=>{bakiye=1000;ciz()})}</script>
+<script type="module" src="kapi.js?v=8" onerror="window.yalniz()"></script>
+<div id="ust"><button onclick="location.href='index.html'">☰</button><button id="sesb">🔊</button><button id="sayb">Sayım</button><div id="say"></div><span style="flex:1"></span><button id="stb" style="margin-right:78px">Strateji</button></div>
+<div id="masa">
+<svg id="yay" viewBox="0 0 360 90"><path id="p1" d="M14 22Q180 88 346 22" fill="none"/><path id="p2" d="M30 46Q180 104 330 46" fill="none"/><g fill="#f0c75e" font-family="Georgia" font-weight="bold" text-anchor="middle"><text font-size="15" letter-spacing="1"><textPath href="#p1" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text><text font-size="10"><textPath href="#p2" startOffset="50%">DEALER MUST STAND ON ALL 17s</textPath></text></g></svg>
+<div id="shoe"><span id="kalan">312</span>SHOE</div>
+<div class="el" id="krupiye"><div class="puan" id="kp"></div><div class="kartlar" id="kk"></div></div>
+<div id="eller"></div>
+<div id="orta"><div id="mesaj">Çip seç, bahsini koy.</div><div id="daire"></div></div>
+</div>
+<div id="alt"><div class="sira" id="sigorta" hidden><b>Sigorta ister misin?</b><button id="sevet">Evet</button><button id="shayir">Hayır</button></div>
+<div class="sira" id="oyna" hidden><button id="cek">Kart Çek</button><button id="dur">Dur</button><button id="iki">Double</button><button id="bol">Split</button></div>
+<div id="bahisalani"><div class="sira" id="cipler"></div><div class="sira" style="margin-top:6px"><button id="sil">Bahsi Temizle</button><button id="dagit">Dağıt (Deal)</button><button id="tekrar">Rebet</button></div></div>
+<div class="sira">Bakiye: <b id="para">…</b></div></div>
+<div id="uyari" hidden></div><div id="tablo" hidden></div>
+<script>
+const $=i=>document.getElementById(i),bekle=ms=>new Promise(r=>setTimeout(r,window.HIZLI?0:ms));
+const CIP={5:'#b3261a',25:'#1b7f3b',100:'#15151a',500:'#6a2c91'};
+// ---- SHOE: 6 deste, %75'te kesme kartı ----
+let shoe=[],say=0,sayGoster=true;
+const rast=m=>{const a=new Uint32Array(1),L=Math.floor(4294967296/m)*m;do crypto.getRandomValues(a);while(a[0]>=L);return a[0]%m};
+function karistir(){shoe=[];for(let d=0;d<6;d++)for(const s of '♠♥♦♣')for(const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])shoe.push({r,s});for(let i=shoe.length-1;i>0;i--){const j=rast(i+1);[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}say=0}
+const kesme=()=>312-shoe.length>=234;
+const deger=c=>c.r==='A'?11:'JQK'.includes(c.r)?10:+c.r;
+function el(cards){let t=0,a=0;for(const c of cards){t+=c.r==='A'?1:deger(c);if(c.r==='A')a=1}const soft=a&&t+10<=21;return{toplam:soft?t+10:t,alt:t,soft}}
+const yazi=c=>{const v=el(c);return v.soft&&v.toplam<21?`Soft ${v.alt} / ${v.toplam}`:String(v.toplam)};
+const bj=h=>h.k.length===2&&!h.split&&el(h.k).toplam===21;
+const hilo=c=>deger(c)<=6?1:deger(c)>=10?-1:0;
+// ---- SES (Web Audio) ----
+let ac,sesli=true;addEventListener('pointerdown',()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
+function hisirti(){if(!ac||!sesli)return;const n=ac.sampleRate*.16|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=2500;s.connect(f);f.connect(ac.destination);s.start()}
+function ton(f,t=0,l=.06,tip='triangle',v=.25){if(!ac||!sesli)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=tip;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+l);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+l)}
+const tik=()=>{ton(2600,0,.03,'square',.12);ton(1700,.03,.04,'square',.1)},kazanSes=()=>[523,659,784,1047].forEach((f,i)=>ton(f,i*.11,.28)),kaybetSes=()=>[330,262,196].forEach((f,i)=>ton(f,i*.16,.3,'sawtooth',.12));
+// ---- BAKİYE: salonda gerçek bakiye ve kasa, tek başına 1000 sanal çip ----
+let bakiye=null,bahis=[],son=[],eller=[],dealer=[],aktif=0,sira='bahis',sigBekle=null;
+function hareket(n){bakiye+=n;if(!window.YALNIZ&&window.salonIsle)window.salonIsle(n).catch(()=>alert('Bakiye kaydedilemedi, sayfayı yenile.'));ciz()}
+addEventListener('bakiye',e=>{if(sira==='bahis'){bakiye=e.detail-topla(bahis);if(bakiye<0){bahis=[];bakiye=e.detail}ciz()}});
+const topla=a=>a.reduce((x,y)=>x+y,0);
+const odeme=x=>window.YALNIZ?x:Math.floor(x*98/100);
+// ---- KARTLAR ----
+const kartHTML=c=>`<div class="ic"><div class="on${'♥♦'.includes(c.s)?' k':''}"><b>${c.r}<br>${c.s}</b><span>${c.s}</span></div><div class="arka"></div></div>`;
+async function ver(h,kapali){
+ const c=shoe.pop();h.k.push(c);const d=document.createElement('div');d.className='kart kapali';d.innerHTML=kartHTML(c);h.dom.append(d);
+ $('kalan').textContent=shoe.length;hisirti();
+ if(d.animate&&!window.HIZLI){const a=$('shoe').getBoundingClientRect(),b=d.getBoundingClientRect();d.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) rotate(-35deg) scale(.7)`},{transform:'none'}],{duration:430,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ await bekle(250);if(kapali){c.gizli=d}else{d.classList.remove('kapali');say+=hilo(c)}await bekle(220);ciz();return c}
+function ac_(){const c=dealer.k[1];if(c&&c.gizli){c.gizli.classList.remove('kapali');delete c.gizli;say+=hilo(c);hisirti()}}
+function yeniEl(bet){const w=document.createElement('div');w.className='el';w.innerHTML='<div class="kartlar"></div><div class="puan"></div>';$('eller').append(w);return{k:[],bet,wrap:w,dom:w.firstChild}}
+// ---- ÇİZİM ----
+function ciz(){
+ $('para').textContent=bakiye===null?'…':bakiye.toLocaleString('tr')+' $';
+ const t=topla(bahis);$('daire').innerHTML=(t?'':'BAHİS')+bahis.slice(-9).map((v,i)=>`<div class="cip" style="--c:${CIP[v]};bottom:${18+i*5}px">${v}</div>`).join('')+(t?`<b style="position:absolute;bottom:0;color:#fff">${sira==='bahis'?t:topla(eller.map(h=>h.bet))} $</b>`:'');
+ eller.forEach((h,i)=>{h.wrap.classList.toggle('aktif',sira==='oyuncu'&&i===aktif&&eller.length>1);h.wrap.lastChild.textContent=h.k.length?yazi(h.k)+(eller.length>1?` · ${h.bet}$`:'')+(h.sonuc?' · '+h.sonuc:''):''});
+ if(dealer.k)$('kp').textContent=dealer.k.length?(dealer.k[1]?.gizli?yazi([dealer.k[0]]):yazi(dealer.k)):'';
+ const kalanDeste=Math.max(.5,shoe.length/52);$('say').hidden=!sayGoster;$('say').innerHTML=`Running <b>${say>0?'+':''}${say}</b> · True <b>${(say/kalanDeste).toFixed(1)}</b>`;
+ const b=sira==='bahis';$('bahisalani').hidden=!b;$('oyna').hidden=sira!=='oyuncu';$('sigorta').hidden=sira!=='sigorta';
+ $('dagit').disabled=!t||bakiye===null;$('sil').disabled=!t;$('tekrar').disabled=!!t||!son.length||topla(son)>bakiye;
+ [...$('cipler').children].forEach(c=>c.disabled=bakiye===null||bakiye<+c.dataset.v);
+ const h=eller[aktif];if(sira==='oyuncu'&&h){const iki=h.k.length===2&&bakiye>=h.bet;$('iki').disabled=!iki||h.asBolme;$('bol').disabled=!iki||deger(h.k[0])!==deger(h.k[1])||eller.length>3||h.asBolme}}
+// ---- OYUN AKIŞI ----
+let mesgul=false;
+async function dagit(){
+ if(mesgul||sira!=='bahis'||!bahis.length)return;const t=topla(bahis);
+ if(!window.YALNIZ&&(window.salonKasa===undefined||window.salonKasa<t*10)){$('mesaj').textContent='Kasa bu bahsi karşılayamıyor.';return}
+ mesgul=true;sira='dagit';window.salonMesgul=true;son=[...bahis];$('eller').innerHTML='';$('kk').innerHTML='';
+ if(kesme()){$('uyari').textContent='🔀 Desteler Karıştırılıyor…';$('uyari').hidden=false;for(let i=0;i<5;i++){hisirti();await bekle(330)}karistir();$('uyari').hidden=true}
+ eller=[];dealer={k:[],dom:$('kk')};bakiye+=t;hareket(-t);const h=yeniEl(t);eller=[h];aktif=0;$('mesaj').textContent='';
+ await ver(h);await ver(dealer);await ver(h);await ver(dealer,true);
+ const up=dealer.k[0];
+ if(up.r==='A'){const s=Math.floor(t/2);if(s&&bakiye>=s){sira='sigorta';ciz();const evet=await new Promise(r=>sigBekle=r);sira='dagit';if(evet){hareket(-s);h.sigorta=s}}}
+ const dbj=deger(up)>=10&&el(dealer.k).toplam===21;
+ if(h.sigorta){if(dbj){hareket(odeme(h.sigorta*3));$('mesaj').textContent='Sigorta kazandı (2:1).'}else $('mesaj').textContent='Sigorta kaybetti.';await bekle(700)}
+ if(dbj||bj(h))return bitir();
+ sira='oyuncu';mesgul=false;ciz()}
+async function ilerle(){
+ while(aktif<eller.length){const h=eller[aktif];if(h.k.length<2)await ver(h);if(!h.bitti&&el(h.k).toplam<21){sira='oyuncu';mesgul=false;ciz();return}aktif++}
+ bitir()}
+async function hamle(tur){
+ if(mesgul||sira!=='oyuncu')return;mesgul=true;const h=eller[aktif];
+ if(tur==='cek'){await ver(h);if(el(h.k).toplam>=21)h.bitti=true}
+ else if(tur==='dur')h.bitti=true;
+ else if(tur==='iki'){if(h.k.length!==2||bakiye<h.bet||h.asBolme){mesgul=false;return}hareket(-h.bet);h.bet*=2;tik();await ver(h);h.bitti=true}
+ else if(tur==='bol'){if(h.k.length!==2||bakiye<h.bet||deger(h.k[0])!==deger(h.k[1])||eller.length>3){mesgul=false;return}
+  hareket(-h.bet);tik();const y=yeniEl(h.bet);y.k.push(h.k.pop());y.dom.append(h.dom.lastChild);h.split=y.split=true;eller.splice(aktif+1,0,y);h.wrap.after(y.wrap);
+  const as=h.k[0].r==='A';await ver(h);if(as){h.asBolme=y.asBolme=true;h.bitti=y.bitti=true}}
+ if(h.bitti){aktif++;return ilerle()}
+ mesgul=false;ciz()}
+async function bitir(){
+ sira='krupiye';mesgul=true;ciz();await bekle(300);ac_();ciz();await bekle(700);
+ const canli=eller.some(h=>el(h.k).toplam<=21&&!bj(h));
+ // Krupiye 16 ve altında çeker, Soft 17 dahil 17'de durur
+ if(canli)while(el(dealer.k).toplam<17)await ver(dealer);
+ const d=el(dealer.k).toplam,dbj=dealer.k.length===2&&d===21;let donen=0,yatan=0;
+ for(const h of eller){const p=el(h.k).toplam;yatan+=h.bet;let g=0;
+  if(p>21)h.sonuc='Battı';else if(bj(h)&&!dbj){g=odeme(Math.floor(h.bet*5/2));h.sonuc='BLACKJACK'}else if(dbj&&!bj(h))h.sonuc='Kaybetti';
+  else if(d>21||p>d){g=odeme(h.bet*2);h.sonuc='Kazandı'}else if(p===d){g=h.bet;h.sonuc='Push'}else h.sonuc='Kaybetti';donen+=g}
+ if(donen)hareket(donen);
+ $('mesaj').textContent=donen>yatan?`Kazandın: ${donen} $ ödendi`:donen===yatan?'Berabere, bahis iade.':donen?`${donen} $ döndü`:'Kasa kazandı.';
+ if(donen>yatan)kazanSes();else if(donen<yatan)kaybetSes();
+ sira='bahis';bahis=[];mesgul=false;window.salonMesgul=false;window.salonYenile&&window.salonYenile();ciz()}
+// ---- TEMEL STRATEJİ (6 deste, S17, bölmeden sonra double) ----
+const UP=['2','3','4','5','6','7','8','9','10','A'];
+const HARD=[['5-8','HHHHHHHHHH'],['9','HDDDDHHHHH'],['10','DDDDDDDDHH'],['11','DDDDDDDDDH'],['12','HHSSSHHHHH'],['13-16','SSSSSHHHHH'],['17+','SSSSSSSSSS']];
+const SOFT=[['A,2-3','HHHDDHHHHH'],['A,4-5','HHDDDHHHHH'],['A,6','HDDDDHHHHH'],['A,7','SDDDDSSHHH'],['A,8-9','SSSSSSSSSS']];
+const PAIR=[['A,A','PPPPPPPPPP'],['10,10','SSSSSSSSSS'],['9,9','PPPPPSPPSS'],['8,8','PPPPPPPPPP'],['7,7','PPPPPPHHHH'],['6,6','PPPPPHHHHH'],['5,5','DDDDDDDDHH'],['4,4','HHHPPHHHHH'],['2,2 3,3','PPPPPPHHHH']];
+function stratejiHTML(){const t=(ad,l)=>`<b>${ad}</b><table><tr><th></th>${UP.map(u=>`<th>${u}</th>`).join('')}</tr>${l.map(([n,s])=>`<tr><th>${n}</th>${[...s].map(c=>`<td class="${c}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+ return `<button id="tk">Kapat</button><p>Üst satır: krupiyenin açık kartı<br>H çek · S dur · D double (olmuyorsa çek; A,7’de dur) · P split</p>${t('Sert eller',HARD)}${t('Yumuşak eller',SOFT)}${t('Çiftler',PAIR)}<p>Sigorta alma.</p>`}
+Object.entries(CIP).forEach(([v,c])=>{const b=document.createElement('button');b.className='cip';b.style.setProperty('--c',c);b.textContent=v;b.dataset.v=v;b.onclick=()=>{if(sira!=='bahis'||bakiye<+v)return;bahis.push(+v);bakiye-=+v;tik();ciz()};$('cipler').append(b)});
+$('sil').onclick=()=>{bakiye+=topla(bahis);bahis=[];tik();ciz()};
+$('tekrar').onclick=()=>{if(bahis.length||topla(son)>bakiye)return;bahis=[...son];bakiye-=topla(bahis);tik();ciz()};
+$('dagit').onclick=dagit;['cek','dur','iki','bol'].forEach(k=>$(k).onclick=()=>hamle(k));
+$('sevet').onclick=()=>{tik();sigBekle(true)};$('shayir').onclick=()=>sigBekle(false);
+$('sesb').onclick=()=>{sesli=!sesli;$('sesb').textContent=sesli?'🔊':'🔇'};$('sayb').onclick=()=>{sayGoster=!sayGoster;ciz()};
+$('stb').onclick=()=>{$('tablo').innerHTML=stratejiHTML();$('tablo').hidden=false;$('tk').onclick=()=>$('tablo').hidden=true};
+karistir();ciz();
+</script></body></html>
