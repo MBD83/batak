@@ -67,9 +67,9 @@ const svg=k=>`<svg viewBox="0 0 100 100">${S[k]}</svg>`;
 const SATIR=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const L5=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0],[2,1,1,1,2],[1,0,1,2,1],[1,2,1,0,1],[0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,0,2,0,0],[2,2,0,2,2],[0,2,2,2,0]];
 const machines={
- classic:{ad:'CLASSIC 777',c1:'#c3182a',c2:'#4a0510',cark:3,cizgi:SATIR,bahisler:[10,25,50,100],jp:25000,olcek:1,s:[['kiraz','Kiraz',8,[8]],['limon','Limon',7,[10]],['portakal','Portakal',6,[14]],['uzum','Üzüm',5,[20]],['zil','Zil',4,[35]],['bar','BAR',3,[70]],['yedi','777',2,[180]]]},
- pharaoh:{ad:'PHARAOH’S GOLD',c1:'#0c9c96',c2:'#06393f',cark:5,cizgi:L5,bahisler:[25,50,100,250,500],jp:100000,olcek:1,scatter:'kitap',s:[['Q','Q',9,[5,15,50]],['K','K',9,[5,18,60]],['A','A',8,[8,24,80]],['ankh','Ankh',6,[12,40,150]],['bocek','Skarabe',5,[16,60,200]],['goz','Göz',4,[20,80,300]],['piramit','Piramit',4,[25,100,400]],['firavun','Firavun',3,[40,200,1000]],['kitap','Kitap (Scatter)',2,[2,10,50]]]},
- cyber:{ad:'CYBER JACKPOT',c1:'#6a1fd0',c2:'#06205a',cark:5,cizgi:L5,bahisler:[100,250,500,1000,2500],jp:250000,olcek:1,wild:'wild',s:[['cip','Çip',9,[5,15,50]],['kristal','Kristal',8,[6,20,70]],['simsek','Şimşek',7,[8,30,100]],['gezegen','Gezegen',6,[12,40,160]],['roket','Roket',5,[16,60,250]],['robot','Robot',4,[25,100,500]],['wild','Wild',2,[60,300,2000]]]}};
+ classic:{ad:'CLASSIC 777',c1:'#c3182a',c2:'#4a0510',cark:3,cizgi:SATIR,bahisler:[10,25,50,100],jp:25000,olcek:2.07,s:[['kiraz','Kiraz',8,[8]],['limon','Limon',7,[10]],['portakal','Portakal',6,[14]],['uzum','Üzüm',5,[20]],['zil','Zil',4,[35]],['bar','BAR',3,[70]],['yedi','777',2,[180]]]},
+ pharaoh:{ad:'PHARAOH’S GOLD',c1:'#0c9c96',c2:'#06393f',cark:5,cizgi:L5,bahisler:[25,50,100,250,500],jp:100000,olcek:1.759,scatter:'kitap',s:[['Q','Q',9,[5,15,50]],['K','K',9,[5,18,60]],['A','A',8,[8,24,80]],['ankh','Ankh',6,[12,40,150]],['bocek','Skarabe',5,[16,60,200]],['goz','Göz',4,[20,80,300]],['piramit','Piramit',4,[25,100,400]],['firavun','Firavun',3,[40,200,1000]],['kitap','Kitap (Scatter)',2,[2,10,50]]]},
+ cyber:{ad:'CYBER JACKPOT',c1:'#6a1fd0',c2:'#06205a',cark:5,cizgi:L5,bahisler:[100,250,500,1000,2500],jp:250000,olcek:.429,wild:'wild',s:[['cip','Çip',9,[5,15,50]],['kristal','Kristal',8,[6,20,70]],['simsek','Şimşek',7,[8,30,100]],['gezegen','Gezegen',6,[12,40,160]],['roket','Roket',5,[16,60,250]],['robot','Robot',4,[25,100,500]],['wild','Wild',2,[60,300,2000]]]}};
 function cek(m){let x=rast()*m.s.reduce((a,s)=>a+s[2],0);for(const s of m.s)if((x-=s[2])<0)return s[0];return m.s[0][0]}
 const odemeler=(m,k)=>m.s.find(s=>s[0]===k)[3];
 // Tek çizginin ödemesi: soldan başlayan aynı semboller (wild yerine geçer, her wild ×2, en çok ×8)
@@ -99,7 +99,7 @@ const odenen=x=>window.YALNIZ?x:Math.floor(x*98/100);
 addEventListener('bakiye',e=>{if(!donuyor){bakiye=e.detail;ciz()}});
 let JP={};try{JP=JSON.parse(localStorage.getItem('mbdslotjp'))||{}}catch(e){}
 for(const k in machines)JP[k]=JP[k]||machines[k].jp;
-setInterval(()=>{for(const k in JP){JP[k]+=(machines[k].jp/100000)*(.5+Math.random());document.querySelectorAll(`[data-jp="${k}"]`).forEach(e=>e.textContent=JP[k].toLocaleString('tr',{minimumFractionDigits:2,maximumFractionDigits:2}))}},200);
+setInterval(()=>{for(const k in JP){JP[k]=Math.min(machines[k].jp*1.5,JP[k]+(machines[k].jp/100000)*(.5+Math.random()));document.querySelectorAll(`[data-jp="${k}"]`).forEach(e=>e.textContent=JP[k].toLocaleString('tr',{minimumFractionDigits:2,maximumFractionDigits:2}))}},200);
 setInterval(()=>{try{localStorage.setItem('mbdslotjp',JSON.stringify(JP))}catch(e){}},3000);
 // ==================== LOBİ ====================
 const ampul=n=>Array.from({length:n},(_,i)=>`<i style="animation-delay:${(i%4)*.25}s"></i>`).join('');
@@ -110,7 +110,7 @@ for(let i=0;i<18;i++){const z=document.createElement('i');z.className='zerre';z.
 // ==================== OYUN EKRANI ====================
 function hucreH(){return Math.min(Math.floor((innerHeight-420)/3),mk.m.cark===3?96:66)}
 function gir(k){SES.secim();mk={k,m:machines[k]};bahisNo=0;serbest=0;auto=0;const m=mk.m;$('lobi').hidden=true;const o=$('oyun');o.hidden=false;o.classList.remove('gir');void o.offsetWidth;o.classList.add('gir');o.style.setProperty('--c1',m.c1);o.style.setProperty('--c2',m.c2);
- $('ad').textContent=m.ad;$('jp').innerHTML=`<small>GRAND JACKPOT (en yüksek bahiste 5/3 en değerli sembol)</small><span data-jp="${k}">${fmt(JP[k])}</span>`;$('amp').innerHTML=ampul(12);$('pencere').style.setProperty('--h',Math.max(44,hucreH())+'px');
+ $('ad').textContent=m.ad;$('jp').innerHTML=`<small>GRAND JACKPOT (en yüksek bahiste orta çizginin tamamı en değerli sembol)</small><span data-jp="${k}">${fmt(JP[k])}</span>`;$('amp').innerHTML=ampul(12);$('pencere').style.setProperty('--h',Math.max(44,hucreH())+'px');
  sonG=Array.from({length:m.cark},()=>[cek(m),cek(m),cek(m)]);$('pencere').innerHTML=sonG.map(c=>`<div class="cark"><div class="serit">${c.map(s=>`<div class="hucre">${svg(s)}</div>`).join('')}</div></div>`).join('')+'<svg id="cizgi" preserveAspectRatio="none"></svg>';$('durum').textContent='Bol şans!';ciz()}
 function ciz(){
  $('para').textContent=bakiye===null?'…':fmt(bakiye);$('toplam').textContent=fmt(toplamKazanc);
@@ -126,7 +126,7 @@ async function cevir(){
  // Sonuç baştan belli: bakiye farkı hemen kaydedilir
  const g=Array.from({length:m.cark},()=>[cek(m),cek(m),cek(m)]),r=hesapla(m,g,bahis,bedava?3:1);
  const enIyi=m.s.filter(s=>s[0]!==m.scatter).at(-1)[0];let jackpot=0;
- if(bahisNo===m.bahisler.length-1&&m.cizgi.some(l=>l.every((row,c)=>g[c][row]===enIyi))){jackpot=Math.floor(JP[mk.k]);JP[mk.k]=m.jp}
+ if(bahisNo===m.bahisler.length-1&&m.cizgi[0].every((row,c)=>g[c][row]===enIyi)){jackpot=Math.floor(JP[mk.k]);JP[mk.k]=m.jp}
  let odenecek=odenen(r.kazanc+jackpot);if(!window.YALNIZ)odenecek=Math.min(odenecek,window.salonKasa+(bedava?0:bahis));
  const harcanan=bedava?0:bahis;bakiye-=harcanan;if(!window.YALNIZ)window.salonIsle(odenecek-harcanan).catch(()=>alert('Bakiye kaydedilemedi, sayfayı yenile.'));
  $('durum').textContent=bedava?'Bedava dönüş (×3)':'';$('cizgi').innerHTML='';SES.kol();ciz();

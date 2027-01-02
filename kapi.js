@@ -1,6 +1,6 @@
 // Onay kapısı: oyuna yalnızca onaylı ve bakiyesi olan üye girer; hangi oyunda olduğunu bildirir
 const sayfa=location.pathname.split('/').pop();
-const OYUN={'rulet.html':'Rulet','blackjack.html':'Blackjack','poker.html':'Poker','okey111.html':'101 Okey','oyun18.html':'Batak','tavla6.html':'Tavla','dama4.html':'Dama'}[sayfa]||sayfa;
+const OYUN={'rulet.html':'Rulet','blackjack.html':'Blackjack','poker.html':'Poker','slot.html':'Slot','okey111.html':'101 Okey','oyun18.html':'Batak','tavla6.html':'Tavla','dama4.html':'Dama'}[sayfa]||sayfa;
 const kapi=document.createElement('div');
 kapi.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b2238;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:bold 18px Arial';
 kapi.innerHTML='<div></div><a href="index.html" style="color:#ffd86b">Oyun Salonu’na git</a>';
@@ -8,7 +8,7 @@ const yaz=t=>kapi.firstChild.textContent=t;yaz('Giriş kontrol ediliyor…');doc
 // Masa bahsi: açılışta düşer, kazanan iki katını alır, beraberlikte geri döner
 let masa=0,secim=null;window.salonMiktar=100;
 function not_(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99998;background:#10314f;border:3px solid #e2ad4c;border-radius:12px;padding:10px 16px;color:#fff;font:bold 16px Arial;white-space:nowrap';document.body.append(d);setTimeout(()=>d.remove(),4000)}
-if(sayfa!=='rulet.html'&&sayfa!=='blackjack.html'&&sayfa!=='poker.html'){secim=document.createElement('label');secim.style.cssText='position:fixed;right:6px;bottom:6px;z-index:9000;background:#10314f;border:2px solid #e2ad4c;border-radius:10px;padding:6px 8px;color:#ffe9a6;font:bold 13px Arial';
+if(sayfa!=='rulet.html'&&sayfa!=='blackjack.html'&&sayfa!=='poker.html'&&sayfa!=='slot.html'){secim=document.createElement('label');secim.style.cssText='position:fixed;right:6px;bottom:6px;z-index:9000;background:#10314f;border:2px solid #e2ad4c;border-radius:10px;padding:6px 8px;color:#ffe9a6;font:bold 13px Arial';
  secim.innerHTML='Masa bahsi <select style="font:bold 15px Arial">'+[10,50,100,500,1000,5000].map(v=>`<option${v===100?' selected':''}>${v}</option>`).join('')+'</select>';
  secim.onchange=e=>window.salonMiktar=+e.target.value;document.body.append(secim)}
 // Bakiyesi yetmeyen oyuna giremez: ekran tamamen kapanır
